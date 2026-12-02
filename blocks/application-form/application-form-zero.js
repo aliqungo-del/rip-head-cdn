@@ -20,9 +20,9 @@ window.RIP_APP_UPLOAD = {
   "fields": {
     "X-Amz-Algorithm": "AWS4-HMAC-SHA256",
     "X-Amz-Credential": "YCAJEKrd0TrbLS6BLgRCOZ7Ci/20261202/ru-central1/s3/aws4_request",
-    "X-Amz-Date": "20261202T111808Z",
-    "policy": "eyJleHBpcmF0aW9uIjoiMjAzMS0xMi0wMVQxMToxODowOC40MDhaIiwiY29uZGl0aW9ucyI6W3siYnVja2V0IjoicmlwLWRvY3VtZW50cyJ9LFsic3RhcnRzLXdpdGgiLCIka2V5Iiwi0JfQsNGP0LLQutC4LyJdLHsiYWNsIjoicHVibGljLXJlYWQifSx7IlgtQW16LUFsZ29yaXRobSI6IkFXUzQtSE1BQy1TSEEyNTYifSx7IlgtQW16LUNyZWRlbnRpYWwiOiJZQ0FKRUtyZDBUcmJMUzZCTGdSQ09aN0NpLzIwMjYxMjAyL3J1LWNlbnRyYWwxL3MzL2F3czRfcmVxdWVzdCJ9LHsiWC1BbXotRGF0ZSI6IjIwMjYxMjAyVDExMTgwOFoifSxbInN0YXJ0cy13aXRoIiwiJENvbnRlbnQtVHlwZSIsIiJdLHsic3VjY2Vzc19hY3Rpb25fc3RhdHVzIjoiMjAxIn0sWyJjb250ZW50LWxlbmd0aC1yYW5nZSIsMSwxMDQ4NTc2MF1dfQ==",
-    "X-Amz-Signature": "b27245ef26065dba44fcb41fc0d430bf3353a3bfbb08fa29c6824c1e9a7091b2",
+    "X-Amz-Date": "20261202T145540Z",
+    "policy": "eyJleHBpcmF0aW9uIjoiMjAzMS0xMi0wMVQxNDo1NTo0MC4xMjJaIiwiY29uZGl0aW9ucyI6W3siYnVja2V0IjoicmlwLWRvY3VtZW50cyJ9LFsic3RhcnRzLXdpdGgiLCIka2V5Iiwi0JfQsNGP0LLQutC4LyJdLHsiYWNsIjoicHVibGljLXJlYWQifSx7IlgtQW16LUFsZ29yaXRobSI6IkFXUzQtSE1BQy1TSEEyNTYifSx7IlgtQW16LUNyZWRlbnRpYWwiOiJZQ0FKRUtyZDBUcmJMUzZCTGdSQ09aN0NpLzIwMjYxMjAyL3J1LWNlbnRyYWwxL3MzL2F3czRfcmVxdWVzdCJ9LHsiWC1BbXotRGF0ZSI6IjIwMjYxMjAyVDE0NTU0MFoifSxbInN0YXJ0cy13aXRoIiwiJENvbnRlbnQtVHlwZSIsIiJdLHsic3VjY2Vzc19hY3Rpb25fc3RhdHVzIjoiMjAxIn0sWyJjb250ZW50LWxlbmd0aC1yYW5nZSIsMSwxMDQ4NTc2MF1dfQ==",
+    "X-Amz-Signature": "0602d0d9b5d6eb7d59b73c3d858004a3060a8bc2d9b0192d737c11b995b05022",
     "acl": "public-read",
     "success_action_status": "201"
   }
@@ -1078,10 +1078,26 @@ window.RIP_APP_UPLOAD = {
 
   /* ------------------------------------------------------------ запуск --- */
   function init() {
-    block = document.querySelector('#rec6450855901, .uc-rip-app');
+    /* Блок ищем не по id записи, а по классу группы окна: если форму
+       скопировали в попап или на другую страницу, id уже другой, а классы
+       групп остаются. Это и чинит «панели друг под другом» в попапе:
+       без найденного блока наш CSS не применялся, и обе панели стояли
+       в потоке — контейнер считал высоту обеих. */
+    var anyViewport = document.querySelector('.rip-app__viewport');
+    if (!anyViewport) {
+      init.tries = (init.tries || 0) + 1;
+      if (init.tries < 80) setTimeout(init, 100);
+      return;
+    }
+
+    block = anyViewport.closest('.t-rec') || anyViewport.parentElement;
     if (!block) return;
-    /* Тильда рисует Zero Block асинхронно: ждём, пока появятся панели и
-       родное поле программы, иначе связка встанет на пустой DOM */
+
+    /* Помечаем блок своим классом: на него завязаны все стили механики.
+       В исходном блоке класс задан в редакторе, у копии его может не быть. */
+    block.classList.add('uc-rip-app');
+
+    /* Тильда рисует Zero Block асинхронно: ждём панели и поле программы */
     var ready = block.querySelector('.rip-app-p1') && block.querySelector('[name="program"]');
     if (!ready) {
       init.tries = (init.tries || 0) + 1;
@@ -1122,6 +1138,20 @@ window.RIP_APP_UPLOAD = {
       if (window.ResizeObserver) {
         var ro = new ResizeObserver(function () { measure(); });
         panels.forEach(function (p) { ro.observe(p); });
+      }
+
+      /* Форма может жить в попапе: пока он закрыт, высота посчитать нельзя
+         (элемент display:none). Ловим открытие попапа Тильды и меряем заново,
+         иначе окно остаётся с высотой от закрытого состояния — «сверху
+         обрезано, снизу пусто». */
+      if (window.MutationObserver) {
+        var popupWatch = new MutationObserver(function () {
+          if (!document.querySelector('.t-popup_show')) return;
+          setTimeout(measure, 60);
+          setTimeout(measure, 250);
+          setTimeout(measure, 600);
+        });
+        popupWatch.observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true });
       }
     }
 
