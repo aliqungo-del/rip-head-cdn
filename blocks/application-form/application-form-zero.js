@@ -349,7 +349,8 @@ window.RIP_APP_UPLOAD = {
        прокручивается (overflow-y: auto). */
     var cont = popup.querySelector('.t-popup__container');
     if (cont) {
-      cont.style.setProperty('top', '0', 'important');
+      /* 24 px воздуха сверху: карточка не липнет к краю окна */
+      cont.style.setProperty('top', '24px', 'important');
       cont.style.setProperty('transform', 'none', 'important');
       cont.style.setProperty('-webkit-transform', 'none', 'important');
       cont.style.setProperty('margin-top', '0', 'important');
@@ -358,8 +359,9 @@ window.RIP_APP_UPLOAD = {
       cont.style.setProperty('align-self', 'flex-start', 'important');
     }
 
+    /* и 40 px снизу — чтобы карточка не упиралась в нижний край при прокрутке */
     popup.style.setProperty('align-items', 'flex-start', 'important');
-    popup.style.setProperty('padding', '16px 0 24px 0', 'important');
+    popup.style.setProperty('padding', '0 0 40px 0', 'important');
 
     /* отступы артборда рассчитаны на обычную страницу: в попапе они дают
        пустой хвост под карточкой */
