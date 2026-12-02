@@ -598,7 +598,9 @@ window.RIP_APP_UPLOAD = {
 
     buildCombo();
     initUpload();
-    if (hoursSel) hoursSel.disabled = true;
+    /* сразу приводим часы в исходное состояние: без этого в списке остаются
+       родные варианты Тильды («Выберите часы», заглушка из редактора) */
+    resetHours();
 
     /* поток: сразу резерв, потом живой список */
     loadFeed(function () { if (combo) render(false); });
