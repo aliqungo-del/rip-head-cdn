@@ -390,6 +390,7 @@ window.RIP_APP_UPLOAD = {
       picked = null;
       resetHours();
     syncHoursUI();
+    setNextState(false);
       render(true);
     });
     progInput.addEventListener('blur', function () {
@@ -947,6 +948,22 @@ window.RIP_APP_UPLOAD = {
     });
   }
 
+  /* ------------------------------------------------- кнопка «согласие» ---
+     Пока согласие не заполнено — «Заполнить согласие (обязательно)».
+     После сохранения это уже не обязательный шаг, а правка: подпись
+     меняется, а кнопка гаснет, чтобы не спорить с главной «Отправить». */
+  var NEXT_DEFAULT = 'Заполнить согласие (обязательно)';
+  var NEXT_DONE = 'Изменить согласие на обработку персональных данных';
+
+  function setNextState(done) {
+    var btn = block && block.querySelector('.rip-app-next');
+    if (!btn) return;
+    var label = btn.querySelector('.tn-atom__button-text') || btn.querySelector('.tn-atom');
+    if (label) label.textContent = done ? NEXT_DONE : NEXT_DEFAULT;
+    btn.classList.toggle('is-done', !!done);
+    btn.setAttribute('data-consent', done ? 'done' : 'empty');
+    measure();
+  }
   /* --------------------------------------------------------- отправка --- */
   /* Подсветка незаполненного поля: родная форма показывает свои ошибки
      только на своей кнопке, а у нас кнопка своя — значит и метки ставим сами */
@@ -1059,6 +1076,7 @@ window.RIP_APP_UPLOAD = {
        родные варианты Тильды («Выберите часы», заглушка из редактора) */
     resetHours();
     syncHoursUI();
+    setNextState(false);
 
     /* поток: сразу резерв, потом живой список */
     loadFeed(function () { if (combo) render(false); });
@@ -1067,7 +1085,7 @@ window.RIP_APP_UPLOAD = {
       var t = e.target;
       if (t.closest && t.closest('.rip-app-next')) { e.preventDefault(); show(1); }
       else if (t.closest && t.closest('.rip-app-back')) { e.preventDefault(); show(0); }
-      else if (t.closest && t.closest('.rip-app-save')) { e.preventDefault(); if (saveConsent()) { show(0); buildConsentPdf(); } }
+      else if (t.closest && t.closest('.rip-app-save')) { e.preventDefault(); if (saveConsent()) { setNextState(true); show(0); buildConsentPdf(); } }
       else if (t.closest && t.closest('.rip-app-submit')) { e.preventDefault(); submitMain(); }
     });
 
@@ -1099,6 +1117,7 @@ window.RIP_APP_UPLOAD = {
     programs: function () { return programs; },
     saveConsent: saveConsent,
     upload: uploadFile,
+    setNextState: setNextState,
     pdf: buildConsentPdf,
     submit: submitMain,
     measure: measure
