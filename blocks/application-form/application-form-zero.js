@@ -311,7 +311,7 @@
 
   /* ------------------------------------------------------------ запуск --- */
   function init() {
-    block = document.querySelector('.uc-rip-app');
+    block = document.querySelector('#rec6450855901, .uc-rip-app');
     if (!block) return;
     viewport = block.querySelector('.rip-app__viewport');
     panels = [].slice.call(block.querySelectorAll('.rip-app__panel'));
