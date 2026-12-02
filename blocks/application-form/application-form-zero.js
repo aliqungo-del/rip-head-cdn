@@ -343,16 +343,26 @@ window.RIP_APP_UPLOAD = {
     var popup = block.closest('.t-popup');
     if (!popup || !popup.classList.contains('t-popup_show')) return;
 
-    popup.style.setProperty('align-items', 'flex-start', 'important');
-    popup.style.setProperty('padding', '16px 0 16px 0', 'important');
-
+    /* Тильда центрует карточку попапа по вертикали: контейнер абсолютный
+       и сдвинут вверх на половину своей высоты. Форма выше окна, поэтому
+       верх уезжает в минус. Прижимаем карточку к верху — попап и так
+       прокручивается (overflow-y: auto). */
     var cont = popup.querySelector('.t-popup__container');
     if (cont) {
+      cont.style.setProperty('top', '0', 'important');
+      cont.style.setProperty('transform', 'none', 'important');
+      cont.style.setProperty('-webkit-transform', 'none', 'important');
       cont.style.setProperty('margin-top', '0', 'important');
       cont.style.setProperty('margin-bottom', '0', 'important');
+      cont.style.setProperty('vertical-align', 'top', 'important');
       cont.style.setProperty('align-self', 'flex-start', 'important');
     }
 
+    popup.style.setProperty('align-items', 'flex-start', 'important');
+    popup.style.setProperty('padding', '16px 0 24px 0', 'important');
+
+    /* отступы артборда рассчитаны на обычную страницу: в попапе они дают
+       пустой хвост под карточкой */
     var art = block.querySelector('.t396__artboard');
     if (art) {
       art.style.setProperty('padding-top', '0', 'important');
