@@ -775,7 +775,6 @@ window.RIP_APP_UPLOAD = {
     var ext = fmt === 'docx' ? 'docx' : 'pdf';
     if (!uploadStamp) uploadStamp = stampNow();
     var key = window.RIP_APP_UPLOAD.folder + '/' + uploadStamp + '/согласие.' + ext;
-    var key = window.RIP_APP_UPLOAD.folder + '/' + uploadStamp + '/согласие.pdf';
     postToStorage(blob, key, function (url, status) {
       var field = formA && formA.querySelector('[name="consent_pdf"]');
       if (url && field) field.value = url;
