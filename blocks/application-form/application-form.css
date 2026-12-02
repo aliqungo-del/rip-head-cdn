@@ -835,3 +835,58 @@ html.rip-editor :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel
   border-color: #c8554c !important;
   background: #fffafa !important;
 }
+
+/* ============================================================
+   HOVER ДЛЯ КЛИКАБЕЛЬНЫХ ЭЛЕМЕНТОВ
+   Кнопки Zero Block статичны: без этих правил они не отзываются на
+   наведение, и форма выглядит «мёртвой».
+   ============================================================ */
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-next,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-submit,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-save {
+  transition: transform .16s ease, box-shadow .16s ease, filter .16s ease !important;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-next:hover,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-submit:hover,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-save:hover {
+  transform: translateY(-2px) !important;
+  filter: brightness(1.05) saturate(1.05);
+  box-shadow: 0 16px 30px -10px rgba(35, 130, 154, .62) !important;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-next:active,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-submit:active,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-save:active {
+  transform: translateY(0) !important;
+  box-shadow: 0 8px 18px -8px rgba(35, 130, 154, .5) !important;
+}
+
+/* «Назад» — вторичная кнопка: подсвечиваем рамку и фон */
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-back {
+  transition: background-color .16s ease, border-color .16s ease, transform .16s ease !important;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-back:hover {
+  background-color: #f1f9fa !important;
+  border-color: #23829a !important;
+  transform: translateX(-2px) !important;
+}
+
+/* зона загрузки: приподнимаем и подсвечиваем иконку */
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-drop {
+  transition: transform .16s ease, border-color .16s ease, background-color .16s ease, box-shadow .16s ease;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-drop:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px -14px rgba(18, 62, 74, .45);
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-drop:active {
+  transform: translateY(0);
+}
+
+/* элементы списка программ */
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-combo__opt {
+  transition: background-color .12s ease, padding-left .12s ease;
+  padding-left: 12px;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-combo__opt:hover {
+  padding-left: 16px;
+}
