@@ -271,7 +271,18 @@
   }
 
   /* -------------------------------------------------------- согласие --- */
-  var CONSENT = ['c_birth', 'c_address', 'c_pass_series', 'c_pass_number', 'c_pass_issued', 'c_pass_date', 'c_snils'];
+  /* Поля согласия называются c_*, а скрытые поля основной формы — без
+     префикса (birthdate, address, …). Это соответствие обязательно: с
+     префиксом значения не находятся, и заявка уходит без согласия. */
+  var CONSENT_MAP = [
+    ['c_birth', 'birthdate'],
+    ['c_address', 'address'],
+    ['c_pass_series', 'pass_series'],
+    ['c_pass_number', 'pass_number'],
+    ['c_pass_issued', 'pass_issued'],
+    ['c_pass_date', 'pass_date'],
+    ['c_snils', 'snils']
+  ];
 
   function val(form, name) {
     var el = form && form.querySelector('[name="' + name + '"]');
@@ -286,11 +297,11 @@
 
   function saveConsent() {
     var bad = [];
-    CONSENT.forEach(function (n) { if (!val(formB, n)) bad.push(n); });
+    CONSENT_MAP.forEach(function (pair) { if (!val(formB, pair[0])) bad.push(pair[0]); });
     var chk = formB && formB.querySelector('[name="c_confirm"]');
     var ok = chk && (chk.type === 'checkbox' ? chk.checked : !!chk.value);
 
-    CONSENT.forEach(function (n) { markError(n, bad.indexOf(n) !== -1); });
+    CONSENT_MAP.forEach(function (pair) { markError(pair[0], bad.indexOf(pair[0]) !== -1); });
     var chkGroup = chk && chk.closest ? chk.closest('.t-input-group') : null;
     if (chkGroup) chkGroup.classList.toggle('is-error', !ok);
 
@@ -300,10 +311,10 @@
       return false;
     }
 
-    /* перекладываем в скрытые поля основной формы */
-    CONSENT.forEach(function (n) {
-      var target = formA.querySelector('[name="' + n + '"]');
-      if (target) target.value = val(formB, n);
+    /* перекладываем в скрытые поля основной формы (имя без префикса c_) */
+    CONSENT_MAP.forEach(function (pair) {
+      var target = formA.querySelector('[name="' + pair[1] + '"]');
+      if (target) target.value = val(formB, pair[0]);
     });
     var consentField = formA.querySelector('[name="consent"]');
     if (consentField) consentField.value = '1';
