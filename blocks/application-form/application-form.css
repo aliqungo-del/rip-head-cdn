@@ -770,3 +770,25 @@ html.rip-editor :is(.t-rec.uc-rip-app, .rip-app) .rip-app__panel {
   content-visibility: visible;
   margin-bottom: 40px;
 }
+/* ============================================================
+   РОДНАЯ ФОРМА ZERO BLOCK
+   Поля рисует Тильда, поэтому здесь только то, чего она не знает:
+   состояние ошибки и скрытая её кнопка отправки (у нас своя).
+   ============================================================ */
+:is(.t-rec.uc-rip-app, .rip-app) .t-form__submit { display: none !important; }
+
+:is(.t-rec.uc-rip-app, .rip-app) .t-input-group.is-error .t-input,
+:is(.t-rec.uc-rip-app, .rip-app) .t-input-group.is-error .t-select {
+  border-color: #c8554c !important;
+  background: #fffafa !important;
+}
+:is(.t-rec.uc-rip-app, .rip-app) .t-input-group.is-error .t-input-title,
+:is(.t-rec.uc-rip-app, .rip-app) .t-input-group.is-error .t-checkbox__labeltext {
+  color: #c8554c !important;
+}
+
+/* подписи секций внутри формы (поля-текст tx) */
+:is(.t-rec.uc-rip-app, .rip-app) .t-input-group:has(.t-input-group__tx) { padding-top: 6px; }
+
+/* родное поле программы: список открывается под ним */
+:is(.t-rec.uc-rip-app, .rip-app) .rip-combo .t-input { width: 100%; }
