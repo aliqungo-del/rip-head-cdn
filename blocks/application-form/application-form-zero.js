@@ -766,20 +766,52 @@ window.RIP_APP_UPLOAD = {
         snils: val(formB, 'c_snils')
       };
 
-      var bytes;
-      try { bytes = window.RipAppPdf.make(v); }
-      catch (e) { if (window.console) console.error('[rip-app] PDF: ' + e.message); return resolve(null); }
+      /* Если в <head> страницы указан адрес облачной функции — PDF собирает
+         она (текст в документе будет настоящий, с текстовым слоем).
+         Если адреса нет или функция не ответила — собираем в браузере. */
+      var api = window.RIP_APP_CONSENT_API || '';
+      if (api) {
+        fetch(api, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ values: v })
+        })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (!data || !data.pdf) throw new Error('пустой ответ');
+            var bin = atob(data.pdf);
+            var arr = new Uint8Array(bin.length);
+            for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            uploadPdf(new Blob([arr], { type: 'application/pdf' }), resolve);
+          })
+          .catch(function (e) {
+            if (window.console) console.warn('[rip-app] функция PDF недоступна, собираю в браузере: ' + e.message);
+            localPdf(v, resolve);
+          });
+        return;
+      }
+      localPdf(v, resolve);
+    });
+  }
 
-      var blob = new Blob([bytes], { type: 'application/pdf' });
+  function localPdf(v, resolve) {
+    var bytes;
+    try { bytes = window.RipAppPdf.make(v); }
+    catch (e) { if (window.console) console.error('[rip-app] PDF: ' + e.message); return resolve(null); }
+    uploadPdf(new Blob([bytes], { type: 'application/pdf' }), resolve);
+  }
+
+  function uploadPdf(blob, resolve) {
       if (!uploadStamp) uploadStamp = stampNow();
       var key = window.RIP_APP_UPLOAD.folder + '/' + uploadStamp + '/согласие.pdf';
 
-      postToStorage(blob, key, function (url, status) {
-        var field = formA && formA.querySelector('[name="consent_pdf"]');
-        if (url && field) field.value = url;
-        if (!url && window.console) console.error('[rip-app] PDF не загрузился, статус ' + status);
-        resolve(url);
-      });
+    if (!uploadStamp) uploadStamp = stampNow();
+    var key = window.RIP_APP_UPLOAD.folder + '/' + uploadStamp + '/согласие.pdf';
+    postToStorage(blob, key, function (url, status) {
+      var field = formA && formA.querySelector('[name="consent_pdf"]');
+      if (url && field) field.value = url;
+      if (!url && window.console) console.error('[rip-app] PDF не загрузился, статус ' + status);
+      resolve(url);
     });
   }
   /* ------------------------------------------------- загрузка скана --- */
