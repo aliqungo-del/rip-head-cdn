@@ -158,7 +158,11 @@
     progInput.setAttribute('autocomplete', 'off');
     progInput.setAttribute('role', 'combobox');
     progInput.addEventListener('focus', function () { render(true); });
-    progInput.addEventListener('input', function () { picked = null; render(true); });
+    progInput.addEventListener('input', function () {
+      picked = null;
+      resetHours();
+      render(true);
+    });
     progInput.addEventListener('blur', function () {
       setTimeout(function () { if (!wrap.contains(document.activeElement)) close(); }, 120);
       if (!picked && progInput.value.trim()) {
@@ -247,8 +251,23 @@
     if (!hoursSel) return;
     hoursSel.innerHTML = '<option value="">' + (item.h.length > 1 ? 'Выберите часы' : 'Часы обучения') + '</option>' +
       item.h.map(function (h) { return '<option value="' + esc(h.v) + '">' + esc(h.l) + '</option>'; }).join('');
+    /* ГРАБЛИ: до выбора программы поле заблокировано. Если забыть снять
+       атрибут, список часов выглядит живым, но не открывается — клик
+       просто ничего не делает. */
+    hoursSel.disabled = false;
+    hoursSel.removeAttribute('disabled');
     if (item.h.length === 1) hoursSel.value = item.h[0].v;
     hoursSel.dispatchEvent(new Event('change', { bubbles: true }));
+    measure();
+  }
+
+  /* программа стёрта — часы снова нечего предлагать */
+  function resetHours() {
+    if (!hoursSel) return;
+    hoursSel.innerHTML = '<option value="">Сначала выберите программу</option>';
+    hoursSel.disabled = true;
+    hoursSel.setAttribute('disabled', 'disabled');
+    measure();
   }
 
   /* -------------------------------------------------------- согласие --- */
