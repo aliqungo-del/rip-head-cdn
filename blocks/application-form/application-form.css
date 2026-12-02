@@ -926,3 +926,83 @@ html.rip-editor :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel
 :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .t-select__wrapper:after {
   border-color: #8ea7ae !important;
 }
+
+/* ============================================================
+   СВОЙ СПИСОК «ВРЕМЯ ОБУЧЕНИЯ»
+   Родной select спрятан, вместо него кнопка + список того же вида,
+   что у выбора программы.
+   ============================================================ */
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-hours {
+  position: relative;
+  width: 100%;
+}
+/* родной select остаётся в форме, но не показывается */
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) select.rip-hours__native {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+  pointer-events: none !important;
+}
+
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-hours__control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  height: 56px;
+  padding: 0 20px;
+  border: 1px solid #dbe7ea;
+  border-radius: 16px;
+  background: #fff;
+  color: #142c33;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  outline: 0;
+  transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease, opacity .18s ease;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-hours__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-hours__control:hover {
+  border-color: #c2d6db;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-hours__control:focus-visible,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-combo.is-open .rip-hours__control {
+  border-color: #23829a;
+  box-shadow: 0 0 0 4px rgba(35, 130, 154, .13);
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-hours__control.is-empty {
+  color: #9aaeb4;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-hours__control.is-disabled,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-hours__control[disabled] {
+  opacity: .62;
+  background: #f7fafb;
+  cursor: not-allowed;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-hours__arrow {
+  position: static;
+  margin: 0;
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid #8ea7ae;
+  border-bottom: 2px solid #8ea7ae;
+  transform: rotate(45deg);
+  transition: transform .2s ease;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-combo.is-open .rip-hours__arrow {
+  transform: rotate(-135deg);
+}
