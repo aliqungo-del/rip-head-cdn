@@ -356,6 +356,8 @@ window.RIP_APP_UPLOAD = {
      ничего не попадает. В заявку уезжает только ссылка — в скрытое поле
      diploma основной формы. */
   var drop = null, fileInput = null, dropTitle = null, dropHint = null, uploading = false;
+  /* папка и имя файла фиксируются на первой загрузке — замена идёт в тот же объект */
+  var uploadStamp = '', uploadName = '';
 
   function uid() {
     return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
@@ -394,15 +396,25 @@ window.RIP_APP_UPLOAD = {
 
     var m = file.name.match(/\.([a-z0-9]+)$/i);
     var ext = (m ? m[1] : 'bin').toLowerCase();
-    /* Имя объекта — точное время загрузки: «02.12.2026 14:39.fax».
-       Рядом фамилия из заявки, если уже введена: так файл находят глазами. */
-    var d = new Date();
-    var pad = function (n) { return String(n).length < 2 ? '0' + n : String(n); };
-    var stamp = pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear() +
-                ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+
+    /* Каждая заявка — своя папка с точным временем первой загрузки:
+         Заявки/02.12.2026 14:39/скан.pdf
+       Время фиксируется на первой загрузке и НЕ меняется при замене файла:
+       иначе замена создавала бы вторую папку и второй файл. */
+    if (!uploadStamp) {
+      var d = new Date();
+      var pad = function (n) { return String(n).length < 2 ? '0' + n : String(n); };
+      uploadStamp = pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear() +
+                    ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
     var surname = formA && formA.querySelector('[name="lastname"]');
     surname = surname ? String(surname.value || '').trim().replace(/[\\/:*?"<>|]+/g, '').slice(0, 40) : '';
-    var key = cfgU.folder + '/' + stamp + (surname ? ' ' + surname : '') + '.' + ext;
+
+    /* Имя файла тоже постоянное: замена перезаписывает тот же объект,
+       поэтому в хранилище не копится мусор. */
+    if (!uploadName) uploadName = (surname || 'документ');
+
+    var key = cfgU.folder + '/' + uploadStamp + '/' + uploadName + '.' + ext;
 
     var fd = new FormData();
     Object.keys(cfgU.fields).forEach(function (k) { fd.append(k, cfgU.fields[k]); });
