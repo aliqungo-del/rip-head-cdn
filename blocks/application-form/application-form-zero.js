@@ -541,7 +541,30 @@ window.RIP_APP_UPLOAD = {
     if (g) g.classList.toggle('is-error', !!on);
   }
 
+  /* Базовая часть заявки: без неё согласие бессмысленно — в документе
+     не будет ни ФИО, ни программы. Возвращает список незаполненного. */
+  function baseMissing() {
+    var miss = [];
+    [['lastname', 'Укажите фамилию'], ['firstname', 'Укажите имя'], ['middlename', 'Укажите отчество']]
+      .forEach(function (pair) {
+        if (!val(formA, pair[0])) miss.push({ el: formA.querySelector('[name="' + pair[0] + '"]'), msg: pair[1] });
+      });
+    if (!picked) miss.push({ el: progInput, msg: 'Выберите программу из списка' });
+    if (!hoursSel || !hoursSel.value) miss.push({ el: hoursSel, msg: 'Выберите время обучения' });
+    return miss;
+  }
   function saveConsent() {
+    /* Сначала основная заявка: иначе согласие уйдёт без ФИО */
+    var miss = baseMissing();
+    if (miss.length) {
+      miss.forEach(function (m) { markGroup(m.el, true); });
+      show(0);
+      setTimeout(function () {
+        var first = formA && formA.querySelector('.t-input-group.is-error');
+        if (first) first.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }, 450);
+      return false;
+    }
     var bad = [];
     CONSENT_MAP.forEach(function (pair) { if (!val(formB, pair[0])) bad.push(pair[0]); });
     var chk = formB && formB.querySelector('[name="c_confirm"]');
@@ -1015,9 +1038,42 @@ window.RIP_APP_UPLOAD = {
       return;
     }
 
-    var native = formA.querySelector('.t-submit') || formA.querySelector('button[type=submit]');
-    if (native) native.click();
-    else if (formA.requestSubmit) formA.requestSubmit();
+    /* Документ собираем ЗДЕСЬ: к этому моменту все данные окончательные.
+       Иначе, если человек сохранил согласие раньше и потом поправил ФИО,
+       в документе остались бы старые данные. */
+    if (submitting) return;
+    submitting = true;
+    setSubmitBusy(true);
+
+    buildConsentPdf().then(function (url) {
+      submitting = false;
+      setSubmitBusy(false);
+      if (!url && window.console) console.warn('[rip-app] согласие без файла: документ не собрался');
+      var native = formA.querySelector('.t-submit') || formA.querySelector('button[type=submit]');
+      if (native) native.click();
+      else if (formA.requestSubmit) formA.requestSubmit();
+    });
+  }
+
+  /* Пока собирается документ, кнопка честно говорит, что происходит */
+  var submitting = false;
+
+  function setSubmitBusy(on) {
+    var btn = block && block.querySelector('.rip-app-submit');
+    if (!btn) return;
+    var label = btn.querySelector('.tn-atom__button-text') || btn.querySelector('.tn-atom');
+    btn.classList.toggle('is-busy', !!on);
+    btn.setAttribute('aria-busy', on ? 'true' : 'false');
+    if (label) {
+      if (on) {
+        if (!btn.getAttribute('data-caption')) btn.setAttribute('data-caption', label.textContent.trim());
+        label.textContent = 'Готовим документ…';
+      } else {
+        var cap = btn.getAttribute('data-caption');
+        if (cap) label.textContent = cap;
+      }
+    }
+    measure();
   }
 
   /* ------------------------------------------------------------ запуск --- */
@@ -1085,7 +1141,7 @@ window.RIP_APP_UPLOAD = {
       var t = e.target;
       if (t.closest && t.closest('.rip-app-next')) { e.preventDefault(); show(1); }
       else if (t.closest && t.closest('.rip-app-back')) { e.preventDefault(); show(0); }
-      else if (t.closest && t.closest('.rip-app-save')) { e.preventDefault(); if (saveConsent()) { setNextState(true); show(0); buildConsentPdf(); } }
+      else if (t.closest && t.closest('.rip-app-save')) { e.preventDefault(); if (saveConsent()) { setNextState(true); show(0); } }
       else if (t.closest && t.closest('.rip-app-submit')) { e.preventDefault(); submitMain(); }
     });
 
