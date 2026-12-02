@@ -354,9 +354,11 @@ window.RIP_APP_UPLOAD = {
       cont.style.setProperty('transform', 'none', 'important');
       cont.style.setProperty('-webkit-transform', 'none', 'important');
       cont.style.setProperty('margin-top', '0', 'important');
-      /* нижний отступ задаём карточке, а не попапу: у абсолютного элемента
-         padding родителя в зону прокрутки не входит, и низ оставался вплотную */
-      cont.style.setProperty('margin-bottom', '48px', 'important');
+      cont.style.setProperty('margin-bottom', '0', 'important');
+      /* воздух снизу: margin у абсолютной карточки в зону прокрутки не входит,
+         поэтому добавляем отступ внутри неё — тогда он честно продлевает
+         прокрутку и карточка не упирается в нижний край */
+      cont.style.setProperty('padding-bottom', '48px', 'important');
       cont.style.setProperty('vertical-align', 'top', 'important');
       cont.style.setProperty('align-self', 'flex-start', 'important');
     }
