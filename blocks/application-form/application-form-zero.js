@@ -322,18 +322,45 @@
   }
 
   /* --------------------------------------------------------- отправка --- */
+  /* Подсветка незаполненного поля: родная форма показывает свои ошибки
+     только на своей кнопке, а у нас кнопка своя — значит и метки ставим сами */
+  function markGroup(el, on) {
+    var g = el && el.closest ? el.closest('.t-input-group') : null;
+    if (g) g.classList.toggle('is-error', !!on);
+  }
+
   function submitMain() {
+    var missing = false;
+
     if (!picked) {
+      markGroup(progInput, true);
       progInput.focus();
-      render(true);
+      if (!combo.open) render(true);
+      missing = true;
+    } else {
+      markGroup(progInput, false);
+    }
+
+    if (!hoursSel || !hoursSel.value) {
+      markGroup(hoursSel, true);
+      if (!missing && hoursSel) hoursSel.focus();
+      missing = true;
+    } else {
+      markGroup(hoursSel, false);
+    }
+
+    if (missing) {
+      var firstBasic = formA.querySelector('.t-input-group.is-error');
+      if (firstBasic) firstBasic.scrollIntoView({ block: 'center', behavior: 'smooth' });
       return;
     }
-    if (!hoursSel.value) { hoursSel.focus(); return; }
+
     var consentField = formA.querySelector('[name="consent"]');
     if (!consentField || consentField.value !== '1') {
       show(1);
       return;
     }
+
     var native = formA.querySelector('.t-submit') || formA.querySelector('button[type=submit]');
     if (native) native.click();
     else if (formA.requestSubmit) formA.requestSubmit();
