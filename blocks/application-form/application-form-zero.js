@@ -691,7 +691,7 @@ window.RIP_APP_UPLOAD = {
      (скан диплома остаётся своим файлом — склеивать не нужно). */
   function buildConsentPdf() {
     return new Promise(function (resolve) {
-      if (!window.RipAppPdf || !formB) return resolve(null);
+      if (!formB) return resolve(null);
 
       var v = {
         lastname: val(formA, 'lastname'), firstname: val(formA, 'firstname'), middlename: val(formA, 'middlename'),
