@@ -333,8 +333,36 @@ window.RIP_APP_UPLOAD = {
 
   function panelIndex(el) { return panels.indexOf(el); }
 
+  /* ------------------------------------------------- попап Тильды ---
+     Попап центрирует содержимое по вертикали (класс t-valign_middle).
+     Форма выше окна, поэтому верх уезжал за край, а внизу оставался
+     хвост из отступов артборда. Прижимаем попап к верху и убираем
+     отступы, добавленные для обычной страницы. */
+  function fixPopupLayout() {
+    if (!block) return;
+    var popup = block.closest('.t-popup');
+    if (!popup || !popup.classList.contains('t-popup_show')) return;
+
+    popup.style.setProperty('align-items', 'flex-start', 'important');
+    popup.style.setProperty('padding', '16px 0 16px 0', 'important');
+
+    var cont = popup.querySelector('.t-popup__container');
+    if (cont) {
+      cont.style.setProperty('margin-top', '0', 'important');
+      cont.style.setProperty('margin-bottom', '0', 'important');
+      cont.style.setProperty('align-self', 'flex-start', 'important');
+    }
+
+    var art = block.querySelector('.t396__artboard');
+    if (art) {
+      art.style.setProperty('padding-top', '0', 'important');
+      art.style.setProperty('padding-bottom', '0', 'important');
+    }
+  }
+
   function measure() {
     if (!active) return;
+    fixPopupLayout();
     var h = Math.ceil(active.offsetHeight);
     if (!h) return;
     block.style.setProperty('--rip-app-h', h + 'px');
