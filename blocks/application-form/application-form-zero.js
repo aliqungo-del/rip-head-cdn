@@ -1,3 +1,33 @@
+/* =====================================================================
+   ПОДПИСЬ НА ЗАГРУЗКУ СКАНА ДИПЛОМА — сгенерировано, руками не править.
+   Пересобрать: node tools/sign-application-upload.mjs
+   Папка в хранилище: Заявки/   ·   срок подписи до 2031-12-01
+   В файл уезжает только подпись; секретный ключ остаётся в upload-form/.secrets.json.
+   ===================================================================== */
+window.RIP_APP_UPLOAD = {
+  "endpoint": "https://storage.yandexcloud.net",
+  "bucket": "rip-documents",
+  "folder": "Заявки",
+  "maxBytes": 10485760,
+  "allowed": [
+    "application/pdf",
+    "image/jpeg",
+    "image/png",
+    "image/heic",
+    "image/heif",
+    "image/webp"
+  ],
+  "fields": {
+    "X-Amz-Algorithm": "AWS4-HMAC-SHA256",
+    "X-Amz-Credential": "YCAJEKrd0TrbLS6BLgRCOZ7Ci/20261202/ru-central1/s3/aws4_request",
+    "X-Amz-Date": "20261202T111808Z",
+    "policy": "eyJleHBpcmF0aW9uIjoiMjAzMS0xMi0wMVQxMToxODowOC40MDhaIiwiY29uZGl0aW9ucyI6W3siYnVja2V0IjoicmlwLWRvY3VtZW50cyJ9LFsic3RhcnRzLXdpdGgiLCIka2V5Iiwi0JfQsNGP0LLQutC4LyJdLHsiYWNsIjoicHVibGljLXJlYWQifSx7IlgtQW16LUFsZ29yaXRobSI6IkFXUzQtSE1BQy1TSEEyNTYifSx7IlgtQW16LUNyZWRlbnRpYWwiOiJZQ0FKRUtyZDBUcmJMUzZCTGdSQ09aN0NpLzIwMjYxMjAyL3J1LWNlbnRyYWwxL3MzL2F3czRfcmVxdWVzdCJ9LHsiWC1BbXotRGF0ZSI6IjIwMjYxMjAyVDExMTgwOFoifSxbInN0YXJ0cy13aXRoIiwiJENvbnRlbnQtVHlwZSIsIiJdLHsic3VjY2Vzc19hY3Rpb25fc3RhdHVzIjoiMjAxIn0sWyJjb250ZW50LWxlbmd0aC1yYW5nZSIsMSwxMDQ4NTc2MF1dfQ==",
+    "X-Amz-Signature": "b27245ef26065dba44fcb41fc0d430bf3353a3bfbb08fa29c6824c1e9a7091b2",
+    "acl": "public-read",
+    "success_action_status": "201"
+  }
+};
+
 /* ============================================================
    ФОРМА ЗАЯВКИ НА ZERO BLOCK — связка (часть 2 для страницы).
    Файл-источник: blocks/application-form/application-form-zero.js
@@ -321,6 +351,119 @@
     return true;
   }
 
+  /* ------------------------------------------------- загрузка скана --- */
+  /* Файл идёт из браузера прямо в Object Storage подписью: на сервер сайта
+     ничего не попадает. В заявку уезжает только ссылка — в скрытое поле
+     diploma основной формы. */
+  var drop = null, fileInput = null, dropTitle = null, dropHint = null, uploading = false;
+
+  function uid() {
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+      var r = Math.random() * 16 | 0;
+      return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+    });
+  }
+
+  function dropTitleReset() {
+    if (dropTitle) dropTitle.textContent = 'Выбрать файл';
+    if (dropHint) dropHint.textContent = 'PDF, JPG или PNG, до 10 МБ';
+  }
+
+  function dropFail(msg) {
+    uploading = false;
+    drop.classList.remove('is-busy');
+    drop.classList.add('is-error');
+    if (dropHint) dropHint.textContent = msg;
+    if (dropTitle) dropTitle.textContent = 'Выбрать файл';
+  }
+
+  function uploadFile(file) {
+    var cfgU = window.RIP_APP_UPLOAD;
+    if (!cfgU || uploading || !file) return;
+
+    var okType = (cfgU.allowed || []).indexOf(file.type) !== -1 ||
+                 /\.(pdf|jpe?g|png|heic|heif|webp)$/i.test(file.name);
+    if (!okType) return dropFail('Можно PDF, JPG или PNG');
+    if (file.size > cfgU.maxBytes) return dropFail('Файл больше 10 МБ');
+
+    uploading = true;
+    drop.classList.remove('is-error');
+    drop.classList.add('is-busy');
+    if (dropTitle) dropTitle.textContent = 'Загружаем…';
+    if (dropHint) dropHint.textContent = 'Подождите немного';
+
+    var m = file.name.match(/\.([a-z0-9]+)$/i);
+    var ext = (m ? m[1] : 'bin').toLowerCase();
+    var d = new Date();
+    var ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    var key = cfgU.folder + '/' + ym + '/' + uid() + '.' + ext;
+
+    var fd = new FormData();
+    Object.keys(cfgU.fields).forEach(function (k) { fd.append(k, cfgU.fields[k]); });
+    fd.append('key', key);
+    fd.append('Content-Type', file.type || 'application/octet-stream');
+    fd.append('file', file);
+
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', cfgU.endpoint + '/' + cfgU.bucket, true);
+    xhr.onload = function () {
+      uploading = false;
+      drop.classList.remove('is-busy');
+      if (xhr.status >= 200 && xhr.status < 300) {
+        var url = cfgU.endpoint + '/' + cfgU.bucket + '/' +
+                  key.split('/').map(encodeURIComponent).join('/');
+        var field = formA && formA.querySelector('[name="diploma"]');
+        if (field) field.value = url;
+        drop.classList.add('is-filled');
+        drop.classList.remove('is-error');
+        if (dropTitle) dropTitle.textContent = file.name.length > 44 ? file.name.slice(0, 41) + '…' : file.name;
+        if (dropHint) dropHint.textContent = 'Файл загружен · нажмите, чтобы заменить';
+        measure();
+      } else {
+        dropFail('Не удалось загрузить (' + xhr.status + '). Попробуйте ещё раз');
+      }
+    };
+    xhr.onerror = function () { dropFail('Нет связи с хранилищем'); };
+    xhr.send(fd);
+  }
+
+  function initUpload() {
+    drop = block.querySelector('.rip-app-drop');
+    if (!drop) return;
+    dropTitle = drop.querySelector('.rip-app-drop-title');
+    dropHint = drop.querySelector('.rip-app-drop-hint');
+    if (!window.RIP_APP_UPLOAD) {
+      if (dropHint) dropHint.textContent = 'Загрузка недоступна — обновите страницу';
+      return;
+    }
+
+    fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = '.pdf,.jpg,.jpeg,.png,.heic,.heif,.webp';
+    fileInput.style.display = 'none';
+    drop.appendChild(fileInput);
+    fileInput.addEventListener('change', function () {
+      if (fileInput.files && fileInput.files[0]) uploadFile(fileInput.files[0]);
+    });
+
+    drop.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (!uploading) fileInput.click();
+    });
+    ['dragenter', 'dragover'].forEach(function (t) {
+      drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add('is-drag'); });
+    });
+    ['dragleave', 'dragend'].forEach(function (t) {
+      drop.addEventListener(t, function () { drop.classList.remove('is-drag'); });
+    });
+    drop.addEventListener('drop', function (e) {
+      e.preventDefault();
+      drop.classList.remove('is-drag');
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) uploadFile(f);
+    });
+  }
+
   /* --------------------------------------------------------- отправка --- */
   /* Подсветка незаполненного поля: родная форма показывает свои ошибки
      только на своей кнопке, а у нас кнопка своя — значит и метки ставим сами */
@@ -352,6 +495,17 @@
     if (missing) {
       var firstBasic = formA.querySelector('.t-input-group.is-error');
       if (firstBasic) firstBasic.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    }
+
+    /* скан диплома обязателен: без него заявка не уходит */
+    var diploma = formA && formA.querySelector('[name="diploma"]');
+    if (!diploma || !diploma.value) {
+      if (drop) {
+        drop.classList.add('is-error');
+        if (dropHint) dropHint.textContent = 'Загрузите скан или фото документа';
+        drop.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
       return;
     }
 
@@ -407,6 +561,7 @@
     }
 
     buildCombo();
+    initUpload();
     if (hoursSel) hoursSel.disabled = true;
 
     /* поток: сразу резерв, потом живой список */
