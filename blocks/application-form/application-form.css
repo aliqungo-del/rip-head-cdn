@@ -1104,14 +1104,21 @@ html.rip-editor :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel
    Из обязательного шага она превращается в правку: подпись меняется,
    кнопка гаснет, чтобы не спорить по весу с «Отправить заявку».
    ============================================================ */
+/* У кнопки Zero Block рамка, фон и текст нарисованы на .tn-atom,
+   поэтому гасим именно его, а прозрачность — на обёртке. */
 :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-next.is-done {
   opacity: .68;
-  border-color: #9fc4cd !important;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-next.is-done .tn-atom {
+  border-color: #a9c9d1 !important;
   color: #4f7781 !important;
   background-color: #f7fafb !important;
+  box-shadow: none !important;
 }
 :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-next.is-done:hover {
   opacity: 1;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-next.is-done:hover .tn-atom {
   border-color: #23829a !important;
   color: #14505f !important;
   background-color: #eef8fa !important;
