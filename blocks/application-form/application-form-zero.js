@@ -774,15 +774,18 @@ window.RIP_APP_UPLOAD = {
         fetch(api, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ values: v })
+          body: JSON.stringify({ values: v, format: window.RIP_APP_CONSENT_FORMAT || 'pdf' })
         })
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (data) {
             if (!data || !data.pdf) throw new Error('пустой ответ');
+            var fmt = data.format === 'docx' ? 'docx' : 'pdf';
             var bin = atob(data.pdf);
             var arr = new Uint8Array(bin.length);
             for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-            uploadPdf(new Blob([arr], { type: 'application/pdf' }), resolve);
+            uploadPdf(new Blob([arr], { type: fmt === 'docx'
+              ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+              : 'application/pdf' }), resolve, fmt);
           })
           .catch(function (e) {
             if (window.console) console.warn('[rip-app] функция PDF недоступна, собираю в браузере: ' + e.message);
@@ -798,7 +801,7 @@ window.RIP_APP_UPLOAD = {
     var bytes;
     try { bytes = window.RipAppPdf.make(v); }
     catch (e) { if (window.console) console.error('[rip-app] PDF: ' + e.message); return resolve(null); }
-    uploadPdf(new Blob([bytes], { type: 'application/pdf' }), resolve);
+    uploadPdf(new Blob([bytes], { type: 'application/pdf' }), resolve, 'pdf');
   }
 
   function uploadPdf(blob, resolve) {
