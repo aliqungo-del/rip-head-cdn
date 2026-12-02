@@ -26,7 +26,7 @@ html {
 }
 
 /* ---------- токены оформления ---------- */
-:is(.t-rec.uc-rip-app, .rip-app) {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) {
   --af-teal: #14505f;          /* тёмная бирюза из старой формы */
   --af-accent: #23829a;        /* акцент из старой формы */
   --af-accent-deep: #17667c;
@@ -51,7 +51,7 @@ html {
 }
 
 /* ---------- артборд (если блок обёрнут в Zero Block) ---------- */
-:is(.t-rec.uc-rip-app, .rip-app) .t396__artboard {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .t396__artboard {
   height: auto !important;
   min-height: 0 !important;
   overflow: visible !important;
@@ -59,7 +59,7 @@ html {
 }
 
 /* ---------- окно панелей: карточка ---------- */
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__viewport {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__viewport {
   position: relative !important;
   overflow: hidden !important;
   height: var(--rip-app-h, auto) !important;
@@ -74,7 +74,7 @@ html {
   transition: height var(--rip-app-time) var(--rip-app-ease);
 }
 
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__viewport > .tn-molecule {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__viewport > .tn-molecule {
   display: block !important;
   position: relative !important;
   width: 100% !important;
@@ -85,7 +85,7 @@ html {
 }
 
 /* ---------- панели ---------- */
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__panel {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel {
   position: absolute !important;
   top: 0 !important;
   left: 0 !important;
@@ -104,7 +104,7 @@ html {
   z-index: 1 !important;
 }
 
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__panel.is-active {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel.is-active {
   visibility: visible;
   opacity: 1;
   pointer-events: auto;
@@ -115,7 +115,7 @@ html {
               visibility 0s linear 0s;
 }
 
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__panel.is-leaving {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel.is-leaving {
   visibility: visible;
   opacity: 1;
   pointer-events: none;
@@ -126,17 +126,17 @@ html {
               visibility 0s linear 0s;
 }
 
-:is(.t-rec.uc-rip-app, .rip-app).rip-app-no-anim .rip-app__panel {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901).rip-app-no-anim .rip-app__panel {
   transition: none !important;
 }
 
 /* ---------- тело панели ---------- */
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__body {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__body {
   padding: 34px 34px 30px;
 }
 
 /* ---------- шапка панели ---------- */
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__kicker {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__kicker {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -151,7 +151,7 @@ html {
   letter-spacing: .03em;
   text-transform: uppercase;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__kicker::before {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__kicker::before {
   content: '';
   width: 6px;
   height: 6px;
@@ -159,7 +159,7 @@ html {
   background: var(--af-accent);
 }
 
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__title {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__title {
   margin: 0 0 8px;
   font-family: var(--t-headline-font, "AA Stetica", "Tilda Sans", Arial, sans-serif);
   font-size: 30px;
@@ -168,9 +168,9 @@ html {
   letter-spacing: -.01em;
   color: var(--af-teal);
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__title:focus { outline: none; }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__title:focus { outline: none; }
 
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__lead {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__lead {
   margin: 0 0 22px;
   max-width: 52ch;
   font-size: 15px;
@@ -179,29 +179,29 @@ html {
 }
 
 /* ---------- шаги ---------- */
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__steps {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__steps {
   display: flex;
   gap: 6px;
   margin: 0 0 20px;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__step {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__step {
   height: 4px;
   flex: 1 1 0;
   border-radius: 99px;
   background: #e9f1f3;
   transition: background-color .25s ease;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__step.is-on { background: var(--af-accent); }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__step.is-on { background: var(--af-accent); }
 
 /* ---------- секция формы ---------- */
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__sect {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__sect {
   display: flex;
   align-items: center;
   gap: 12px;
   margin: 0 0 14px;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__sect:not(:first-child) { margin-top: 26px; }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__sect-num {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__sect:not(:first-child) { margin-top: 26px; }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__sect-num {
   flex: 0 0 auto;
   width: 26px;
   height: 26px;
@@ -214,14 +214,14 @@ html {
   font-size: 13px;
   font-weight: 600;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__sect-title {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__sect-title {
   flex: 0 0 auto;
   font-family: var(--t-headline-font, "AA Stetica", Arial, sans-serif);
   font-size: 15px;
   font-weight: 600;
   color: var(--af-teal);
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__sect::after {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__sect::after {
   content: '';
   flex: 1 1 auto;
   height: 1px;
@@ -229,29 +229,29 @@ html {
 }
 
 /* ---------- сетка ---------- */
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__grid {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__grid {
   display: grid;
   gap: 16px;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__grid--2-1 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__grid--1 { grid-template-columns: minmax(0, 1fr); }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__grid + .rip-app__grid { margin-top: 16px; }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__grid--2-1 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__grid--1 { grid-template-columns: minmax(0, 1fr); }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__grid + .rip-app__grid { margin-top: 16px; }
 
 /* ---------- выпадающий список программ ---------- */
-:is(.t-rec.uc-rip-app, .rip-app) .rip-field:focus-within {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-field:focus-within {
   position: relative;
   z-index: 20;                 /* список не уходит под следующую секцию */
 }
 
-:is(.t-rec.uc-rip-app, .rip-app) .rip-combo {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-combo {
   position: relative;
   display: block;
   width: 100%;
 }
 
-:is(.t-rec.uc-rip-app, .rip-app) .rip-combo__list {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-combo__list {
   position: absolute;
   left: 0;
   right: 0;
@@ -268,14 +268,14 @@ html {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-combo.is-open .rip-combo__list { display: block; }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-combo.is-open .rip-combo__list { display: block; }
 /* если снизу места нет — список раскрывается вверх */
-:is(.t-rec.uc-rip-app, .rip-app) .rip-combo.rip-combo_up .rip-combo__list {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-combo.rip-combo_up .rip-combo__list {
   top: auto;
   bottom: calc(100% + 6px);
 }
 
-:is(.t-rec.uc-rip-app, .rip-app) .rip-combo__opt {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-combo__opt {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -287,51 +287,51 @@ html {
   color: var(--af-ink);
   cursor: pointer;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-combo__opt:hover,
-:is(.t-rec.uc-rip-app, .rip-app) .rip-combo__opt.is-active { background: #eef7f9; }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-combo__name { min-width: 0; }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-combo__name mark {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-combo__opt:hover,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-combo__opt.is-active { background: #eef7f9; }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-combo__name { min-width: 0; }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-combo__name mark {
   background: #cdeef2;
   color: inherit;
   padding: 0;
   border-radius: 2px;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-combo__hours {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-combo__hours {
   flex: 0 0 auto;
   font-size: 12.5px;
   color: #7f9aa1;
   white-space: nowrap;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-combo__state {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-combo__state {
   padding: 12px;
   font-size: 14px;
   color: #7f9aa1;
 }
 
 /* выбранная программа: поле с обычным текстом, а не подсказкой */
-:is(.t-rec.uc-rip-app, .rip-app) .rip-combo__input.is-picked { font-weight: 500; }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-combo__input.is-picked { font-weight: 500; }
 
 /* ---------- поле ---------- */
-:is(.t-rec.uc-rip-app, .rip-app) .rip-field {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-field {
   display: flex;
   flex-direction: column;
   gap: 7px;
   min-width: 0;
 }
 
-:is(.t-rec.uc-rip-app, .rip-app) .rip-field__label {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-field__label {
   font-size: 13px;
   font-weight: 600;
   letter-spacing: .01em;
   color: var(--af-label);
 }
 
-:is(.t-rec.uc-rip-app, .rip-app) .rip-field__box {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-field__box {
   position: relative;
   display: block;
 }
 
-:is(.t-rec.uc-rip-app, .rip-app) .rip-field__ico {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-field__ico {
   position: absolute;
   left: 16px;
   top: 50%;
@@ -344,14 +344,14 @@ html {
   pointer-events: none;
   transition: color .18s ease;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-field__ico svg {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-field__ico svg {
   display: block;
   width: 20px;
   height: 20px;
 }
 
-:is(.t-rec.uc-rip-app, .rip-app) .rip-field__input,
-:is(.t-rec.uc-rip-app, .rip-app) .rip-field__select {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-field__input,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-field__select {
   display: block;
   width: 100%;
   height: var(--af-h);
@@ -368,26 +368,26 @@ html {
   box-shadow: none;
   transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-field__input::placeholder {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-field__input::placeholder {
   color: #9aaeb4;
   opacity: 1;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-field__input:hover,
-:is(.t-rec.uc-rip-app, .rip-app) .rip-field__select:hover { border-color: var(--af-line-hover); }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-field__input:hover,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-field__select:hover { border-color: var(--af-line-hover); }
 
-:is(.t-rec.uc-rip-app, .rip-app) .rip-field__input:focus,
-:is(.t-rec.uc-rip-app, .rip-app) .rip-field__select:focus {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-field__input:focus,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-field__select:focus {
   border-color: var(--af-accent);
   box-shadow: 0 0 0 4px rgba(35, 130, 154, .13);
   outline: 0;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-field__input:focus + .rip-field__ico,
-:is(.t-rec.uc-rip-app, .rip-app) .rip-field__box:focus-within .rip-field__ico {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-field__input:focus + .rip-field__ico,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-field__box:focus-within .rip-field__ico {
   color: var(--af-accent);
 }
 
 /* выпадающий список — своя стрелка, без родного вида */
-:is(.t-rec.uc-rip-app, .rip-app) .rip-field__select {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-field__select {
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
@@ -395,8 +395,8 @@ html {
   cursor: pointer;
   color: var(--af-ink);
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-field__select.is-empty { color: #9aaeb4; }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-field__arrow {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-field__select.is-empty { color: #9aaeb4; }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-field__arrow {
   position: absolute;
   right: 16px;
   top: 50%;
@@ -409,12 +409,12 @@ html {
   pointer-events: none;
   transition: margin .2s ease, transform .2s ease;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-field__select:focus ~ .rip-field__arrow {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-field__select:focus ~ .rip-field__arrow {
   border-color: var(--af-accent);
 }
 
 /* ---------- загрузка документа ---------- */
-:is(.t-rec.uc-rip-app, .rip-app) .rip-drop {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-drop {
   position: relative;
   display: flex;
   align-items: center;
@@ -430,15 +430,15 @@ html {
   cursor: pointer;
   transition: border-color .18s ease, background-color .18s ease;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-drop:hover {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-drop:hover {
   border-color: var(--af-accent);
   background: #f4fbfc;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-drop.is-drag {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-drop.is-drag {
   border-color: var(--af-accent);
   background: #eef8fa;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-drop__ico {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-drop__ico {
   flex: 0 0 auto;
   width: 44px;
   height: 44px;
@@ -448,34 +448,34 @@ html {
   background: var(--af-soft-2);
   color: var(--af-teal);
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-drop__ico svg { display: block; width: 22px; height: 22px; }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-drop__text { min-width: 0; }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-drop__title {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-drop__ico svg { display: block; width: 22px; height: 22px; }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-drop__text { min-width: 0; }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-drop__title {
   font-size: 14.5px;
   font-weight: 600;
   color: var(--af-teal);
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-drop__hint {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-drop__hint {
   margin-top: 2px;
   font-size: 12.5px;
   color: var(--af-muted);
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-drop__file {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-drop__file {
   display: none;
   align-items: center;
   gap: 10px;
   min-width: 0;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-drop.is-filled .rip-drop__ico { background: #e7f4f0; color: var(--af-ok); }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-drop.is-filled .rip-drop__title { color: var(--af-ok); }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-drop__name {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-drop.is-filled .rip-drop__ico { background: #e7f4f0; color: var(--af-ok); }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-drop.is-filled .rip-drop__title { color: var(--af-ok); }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-drop__name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 /* ---------- кнопки ---------- */
-:is(.t-rec.uc-rip-app, .rip-app) .rip-btn {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -496,15 +496,15 @@ html {
   box-shadow: 0 10px 22px -8px rgba(35, 130, 154, .55);
   transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-btn:hover {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-btn:hover {
   filter: brightness(1.04);
   transform: translateY(-1px);
   box-shadow: 0 14px 26px -8px rgba(35, 130, 154, .6);
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-btn:active { transform: translateY(0); }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-btn:active { transform: translateY(0); }
 
-:is(.t-rec.uc-rip-app, .rip-app) .rip-btn[disabled],
-:is(.t-rec.uc-rip-app, .rip-app) .rip-btn.is-locked {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-btn[disabled],
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-btn.is-locked {
   background: #cddbdf;
   color: #f4f9fa;
   box-shadow: none;
@@ -513,7 +513,7 @@ html {
   transform: none;
 }
 
-:is(.t-rec.uc-rip-app, .rip-app) .rip-btn--ghost {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-btn--ghost {
   width: auto;
   height: 40px;
   padding: 0 14px 0 10px;
@@ -524,7 +524,7 @@ html {
   font-weight: 500;
   box-shadow: none;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-btn--ghost:hover {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-btn--ghost:hover {
   border-color: var(--af-accent);
   background: var(--af-soft);
   box-shadow: none;
@@ -532,67 +532,67 @@ html {
   filter: none;
 }
 
-:is(.t-rec.uc-rip-app, .rip-app) .rip-btn--next {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-btn--next {
   margin-top: 24px;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-btn svg { width: 18px; height: 18px; flex: 0 0 auto; }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-btn svg { width: 18px; height: 18px; flex: 0 0 auto; }
 
 /* нижняя подпись под кнопкой */
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__note {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__note {
   margin: 12px 0 0;
   font-size: 12.5px;
   line-height: 1.45;
   color: #8ba3a9;
   text-align: center;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__note a { color: var(--af-accent); }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__note a { color: var(--af-accent); }
 
 /* ---------- панель согласия ---------- */
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__back {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__back {
   margin-bottom: 16px;
 }
 
 /* вступительный текст согласия: мельче основного, чтобы не спорил с документом */
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__lead--doc {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__lead--doc {
   max-width: none;
   font-size: 13.5px;
   line-height: 1.6;
   color: #5b7b83;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__lead--doc a {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__lead--doc a {
   color: var(--af-accent);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 /* заголовок документа — по центру, как в бумажном согласии */
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__title--doc {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__title--doc {
   margin: 6px 0 18px;
   font-size: 21px;
   line-height: 1.3;
   text-align: center;
 }
 
-:is(.t-rec.uc-rip-app, .rip-app) .rip-doc {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-doc {
   padding: 22px 24px 8px;
   border: 1px solid #e7f0f2;
   border-radius: 18px;
   background: linear-gradient(180deg, #fbfdfd 0%, #f7fbfc 100%);
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-doc p {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-doc p {
   margin: 0 0 13px;
   font-size: 14px;
   line-height: 1.95;          /* воздух между строками: поля-вставки не жмут текст */
   color: #26464e;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-doc p:last-child { margin-bottom: 16px; }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-doc b { font-weight: 600; color: var(--af-teal); }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-doc p:last-child { margin-bottom: 16px; }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-doc b { font-weight: 600; color: var(--af-teal); }
 
 /* поле прямо в тексте документа.
    Высота — по содержимому (не фиксированная!): поле обязано уместиться
    внутри строки абзаца, иначе его обводка налезает на соседние строки.
    13.5px × 1.3 + рамка ≈ 21px при строке 27px — запас 3px сверху и снизу. */
-:is(.t-rec.uc-rip-app, .rip-app) .rip-inl {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-inl {
   display: inline-block;
   min-width: 7ch;
   max-width: 100%;
@@ -613,22 +613,22 @@ html {
   box-shadow: none;
   transition: border-color .16s ease, box-shadow .16s ease;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-inl::placeholder { color: #a8bcc1; }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-inl:hover { border-color: #b6cdd3; }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-inl:focus {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-inl::placeholder { color: #a8bcc1; }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-inl:hover { border-color: #b6cdd3; }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-inl:focus {
   border-color: var(--af-accent);
   box-shadow: 0 0 0 3px rgba(35, 130, 154, .12);
 }
 
 /* ряд коротких полей в документе (серия / номер) — обычный inline,
    чтобы базовая линия совпадала с текстом строки */
-:is(.t-rec.uc-rip-app, .rip-app) .rip-doc__row {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-doc__row {
   display: inline;
   white-space: nowrap;
 }
 
 /* ---------- галочка ---------- */
-:is(.t-rec.uc-rip-app, .rip-app) .rip-check {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-check {
   display: flex;
   gap: 12px;
   align-items: flex-start;
@@ -640,8 +640,8 @@ html {
   cursor: pointer;
   transition: border-color .16s ease, background-color .16s ease;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-check:hover { border-color: #cbe0e4; }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-check input {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-check:hover { border-color: #cbe0e4; }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-check input {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -650,7 +650,7 @@ html {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-check__box {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-check__box {
   flex: 0 0 auto;
   width: 22px;
   height: 22px;
@@ -663,102 +663,102 @@ html {
   color: transparent;
   transition: border-color .16s ease, background-color .16s ease, color .16s ease;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-check__box svg { width: 13px; height: 13px; display: block; }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-check input:checked + .rip-check__box {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-check__box svg { width: 13px; height: 13px; display: block; }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-check input:checked + .rip-check__box {
   border-color: var(--af-accent);
   background: var(--af-accent);
   color: #fff;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-check input:focus-visible + .rip-check__box {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-check input:focus-visible + .rip-check__box {
   box-shadow: 0 0 0 3px rgba(35, 130, 154, .18);
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-check__text {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-check__text {
   font-size: 13.5px;
   line-height: 1.5;
   color: #3a5a62;
 }
 
 /* ---------- ошибки ---------- */
-:is(.t-rec.uc-rip-app, .rip-app) .rip-field.is-error .rip-field__input,
-:is(.t-rec.uc-rip-app, .rip-app) .rip-field.is-error .rip-field__select {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-field.is-error .rip-field__input,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-field.is-error .rip-field__select {
   border-color: var(--af-error);
   background: #fffafa;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-field.is-error .rip-field__input:focus,
-:is(.t-rec.uc-rip-app, .rip-app) .rip-field.is-error .rip-field__select:focus {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-field.is-error .rip-field__input:focus,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-field.is-error .rip-field__select:focus {
   box-shadow: 0 0 0 4px rgba(200, 85, 76, .12);
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-field__err {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-field__err {
   display: none;
   font-size: 12.5px;
   line-height: 1.4;
   color: var(--af-error);
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-field.is-error .rip-field__err { display: block; }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-field.is-error .rip-field__err { display: block; }
 
 /* ---------- фокус для клавиатуры ---------- */
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__panel :focus-visible {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel :focus-visible {
   outline: 2px solid var(--af-accent);
   outline-offset: 2px;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .rip-field__input:focus-visible,
-:is(.t-rec.uc-rip-app, .rip-app) .rip-field__select:focus-visible { outline: 0; }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-field__input:focus-visible,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-field__select:focus-visible { outline: 0; }
 
 /* ---------- скрытая панель не попадает в Tab и поиск ---------- */
-:is(.t-rec.uc-rip-app, .rip-app) .rip-app__panel:not(.is-active) {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel:not(.is-active) {
   content-visibility: hidden;
 }
 
 /* ---------- адаптив ---------- */
 @media (max-width: 900px) {
-  :is(.t-rec.uc-rip-app, .rip-app) .rip-app__grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
-  :is(.t-rec.uc-rip-app, .rip-app) {
+  :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) {
     --af-h: 54px;
     --af-radius: 14px;
   }
-  :is(.t-rec.uc-rip-app, .rip-app) .rip-app__viewport {
+  :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__viewport {
     border-radius: 20px;
     box-shadow: 0 10px 30px -12px rgba(18, 62, 74, .16);
   }
-  :is(.t-rec.uc-rip-app, .rip-app) .rip-app__body { padding: 22px 18px 22px; }
-  :is(.t-rec.uc-rip-app, .rip-app) .rip-app__title { font-size: 23px; }
-  :is(.t-rec.uc-rip-app, .rip-app) .rip-app__lead { font-size: 14px; margin-bottom: 18px; }
-  :is(.t-rec.uc-rip-app, .rip-app) .rip-app__grid--3,
-  :is(.t-rec.uc-rip-app, .rip-app) .rip-app__grid--2,
-  :is(.t-rec.uc-rip-app, .rip-app) .rip-app__grid--2-1 { grid-template-columns: minmax(0, 1fr); }
-  :is(.t-rec.uc-rip-app, .rip-app) .rip-app__grid,
-  :is(.t-rec.uc-rip-app, .rip-app) .rip-app__grid + .rip-app__grid { gap: 14px; }
-  :is(.t-rec.uc-rip-app, .rip-app) .rip-app__sect { margin-bottom: 12px; }
-  :is(.t-rec.uc-rip-app, .rip-app) .rip-app__sect:not(:first-child) { margin-top: 22px; }
-  :is(.t-rec.uc-rip-app, .rip-app) .rip-btn { font-size: 15.5px; }
-  :is(.t-rec.uc-rip-app, .rip-app) .rip-doc { padding: 16px 16px 2px; }
-  :is(.t-rec.uc-rip-app, .rip-app) .rip-doc p { font-size: 13.5px; line-height: 1.95; }
-  :is(.t-rec.uc-rip-app, .rip-app) .rip-inl { font-size: 13px; padding: 1px 6px; }
-  :is(.t-rec.uc-rip-app, .rip-app) .rip-drop { padding: 14px; }
+  :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__body { padding: 22px 18px 22px; }
+  :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__title { font-size: 23px; }
+  :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__lead { font-size: 14px; margin-bottom: 18px; }
+  :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__grid--3,
+  :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__grid--2,
+  :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__grid--2-1 { grid-template-columns: minmax(0, 1fr); }
+  :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__grid,
+  :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__grid + .rip-app__grid { gap: 14px; }
+  :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__sect { margin-bottom: 12px; }
+  :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__sect:not(:first-child) { margin-top: 22px; }
+  :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-btn { font-size: 15.5px; }
+  :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-doc { padding: 16px 16px 2px; }
+  :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-doc p { font-size: 13.5px; line-height: 1.95; }
+  :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-inl { font-size: 13px; padding: 1px 6px; }
+  :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-drop { padding: 14px; }
 }
 
 /* ---------- «уменьшить движение» ---------- */
 @media (prefers-reduced-motion: reduce) {
   html { --rip-app-time: .01s; }
-  :is(.t-rec.uc-rip-app, .rip-app) * { transition-duration: .01s !important; }
+  :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) * { transition-duration: .01s !important; }
 }
 
 /* ---------- в редакторе Тильды: обе панели видны ---------- */
-html.rip-editor :is(.t-rec.uc-rip-app, .rip-app) .t396__artboard {
+html.rip-editor :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .t396__artboard {
   height: auto !important;
   overflow: visible !important;
 }
-html.rip-editor :is(.t-rec.uc-rip-app, .rip-app) .rip-app__viewport {
+html.rip-editor :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__viewport {
   height: auto !important;
   overflow: visible !important;
 }
-html.rip-editor :is(.t-rec.uc-rip-app, .rip-app) .rip-app__viewport > .tn-molecule {
+html.rip-editor :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__viewport > .tn-molecule {
   display: block !important;
   height: auto !important;
 }
-html.rip-editor :is(.t-rec.uc-rip-app, .rip-app) .rip-app__panel {
+html.rip-editor :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel {
   position: relative !important;
   top: auto !important;
   left: auto !important;
@@ -775,20 +775,20 @@ html.rip-editor :is(.t-rec.uc-rip-app, .rip-app) .rip-app__panel {
    Поля рисует Тильда, поэтому здесь только то, чего она не знает:
    состояние ошибки и скрытая её кнопка отправки (у нас своя).
    ============================================================ */
-:is(.t-rec.uc-rip-app, .rip-app) .t-form__submit { display: none !important; }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .t-form__submit { display: none !important; }
 
-:is(.t-rec.uc-rip-app, .rip-app) .t-input-group.is-error .t-input,
-:is(.t-rec.uc-rip-app, .rip-app) .t-input-group.is-error .t-select {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .t-input-group.is-error .t-input,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .t-input-group.is-error .t-select {
   border-color: #c8554c !important;
   background: #fffafa !important;
 }
-:is(.t-rec.uc-rip-app, .rip-app) .t-input-group.is-error .t-input-title,
-:is(.t-rec.uc-rip-app, .rip-app) .t-input-group.is-error .t-checkbox__labeltext {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .t-input-group.is-error .t-input-title,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .t-input-group.is-error .t-checkbox__labeltext {
   color: #c8554c !important;
 }
 
 /* подписи секций внутри формы (поля-текст tx) */
-:is(.t-rec.uc-rip-app, .rip-app) .t-input-group:has(.t-input-group__tx) { padding-top: 6px; }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .t-input-group:has(.t-input-group__tx) { padding-top: 6px; }
 
 /* родное поле программы: список открывается под ним */
-:is(.t-rec.uc-rip-app, .rip-app) .rip-combo .t-input { width: 100%; }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-combo .t-input { width: 100%; }
