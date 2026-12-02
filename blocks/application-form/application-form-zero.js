@@ -367,7 +367,15 @@ window.RIP_APP_UPLOAD = {
     if (art) {
       art.style.setProperty('padding-top', '0', 'important');
       art.style.setProperty('padding-bottom', '0', 'important');
+      art.style.setProperty('height', 'auto', 'important');
     }
+
+    /* Тильда при открытии попапа возвращает сохранённую высоту блока
+       (в ней обе панели) — из-за неё под карточкой остаётся прокручиваемая
+       пустота. Гасим её на самом блоке и на его обёртке. */
+    block.style.setProperty('height', 'auto', 'important');
+    var shell = block.querySelector('.t396');
+    if (shell) shell.style.setProperty('height', 'auto', 'important');
   }
 
   function measure() {
