@@ -1,13 +1,11 @@
 <!-- =====================================================================
-     РАЗМЕТКА БЛОКА ФОРМЫ ЗАЯВКИ (ЧАСТЬ 0).
-     Единственный источник: её копируют и демо-стенд, и блок T123 на странице.
-     В сниппет и в демо попадает автоматически:
-       • сниппет — node tools/make-block.mjs
-       • демо    — node tools/sync-demos.mjs
-     Руками в demo/snippet не дублировать.
+     РАЗМЕТКА БЛОКА ФОРМЫ ЗАЯВКИ (ЧАСТЬ 0): спрайт иконок + карточка с панелями.
+     Один источник для страницы, демо и сниппета:
+       сниппет — node tools/make-block.mjs
+       демо    — node tools/sync-demos.mjs
+     Руками здесь не править: блок собирается в Zero Block / странице.
      ===================================================================== -->
 
-<!-- иконки блока: спрайт живёт внутри блока, чтобы страница и демо были одинаковыми -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
     <symbol id="af-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -52,24 +50,7 @@
   </defs>
 </svg>
 
-<div class="demo-page">
-  <div class="demo-intro">
-    <h1>Стенд: форма заявки</h1>
-    <p>Две панели в одном окне. Ниже — только пульт стенда, в блок он не входит.</p>
-  </div>
-
-  <div class="demo-panel">
-    <div class="demo-row">
-      <button type="button" data-demo="next">Заполнить согласие →</button>
-      <button type="button" data-demo="back">← Назад</button>
-      <button type="button" class="ghost" data-demo="stress">Длинное согласие</button>
-      <button type="button" class="ghost" data-demo="reset">Сброс</button>
-    </div>
-    <div class="demo-status" id="demo-status"></div>
-  </div>
-
-  <!-- ============================ БЛОК ============================ -->
-  <div id="rec9000000001" class="r t-rec uc-rip-app" data-animationappear="off" data-record-type="396">
+<div id="rec9000000001" class="r t-rec uc-rip-app" data-animationappear="off" data-record-type="396">
     <div class="t396">
       <div class="t396__artboard rendered" data-artboard-heightmode="hug"
            style="height:900px;background:transparent;padding:0;display:flex;flex-direction:row;align-items:flex-start;justify-content:center;box-sizing:border-box;overflow:hidden;">
@@ -316,4 +297,3 @@
       </div>
     </div>
   </div>
-</div>
