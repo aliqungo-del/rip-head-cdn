@@ -102,14 +102,20 @@ window.RIP_APP_UPLOAD = {
       var crc = crc32(data);
 
       var head = new Uint8Array(30);
+      /* Раскладка локального заголовка строго по спецификации:
+         crc — с 14, размеры — с 18 и 22, имя — с 26.
+         Сдвиг на 2 байта извлекатели прощают, а Word считает файл битым. */
       w32(head, 0, 0x04034b50);
       w16(head, 4, 20);            /* версия */
       w16(head, 6, 0x0800);        /* имена UTF-8 */
       w16(head, 8, 0);             /* метод: STORE */
-      w32(head, 16, crc);
-      w32(head, 20, data.length);
+      w16(head, 10, 0);            /* время */
+      w16(head, 12, 0);            /* дата */
+      w32(head, 14, crc);
+      w32(head, 18, data.length);
       w32(head, 22, data.length);
       w16(head, 26, name.length);
+      w16(head, 28, 0);            /* extra */
 
       parts.push(head, name, data);
 
@@ -170,6 +176,26 @@ window.RIP_APP_UPLOAD = {
     '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
     '</Types>';
 
+  /* Служебные части пакета. Word (и проверка OPC) считает файл
+     повреждённым, если нет свойств документа и связей основной части. */
+  var CORE =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" ' +
+    'xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" ' +
+    'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
+    '<dc:title>Согласие на обработку персональных данных</dc:title>' +
+    '<dc:creator>АНО ДПО «РИПП»</dc:creator>' +
+    '</cp:coreProperties>';
+
+  var APP =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">' +
+    '<Application>rip-consent-pdf</Application>' +
+    '</Properties>';
+
+  var DOC_RELS =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>';
   var RELS =
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
     '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
@@ -190,6 +216,9 @@ window.RIP_APP_UPLOAD = {
     return zip([
       ['[Content_Types].xml', CONTENT_TYPES],
       ['_rels/.rels', RELS],
+      ['docProps/core.xml', CORE],
+      ['docProps/app.xml', APP],
+      ['word/_rels/document.xml.rels', DOC_RELS],
       ['word/document.xml', document]
     ]);
   }
