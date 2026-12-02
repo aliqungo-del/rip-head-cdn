@@ -841,17 +841,27 @@ html.rip-editor :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel
    Кнопки Zero Block статичны: без этих правил они не отзываются на
    наведение, и форма выглядит «мёртвой».
    ============================================================ */
-:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-next,
+/* главные кнопки: заливка + подъём */
 :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-submit,
 :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-save {
   transition: transform .16s ease, box-shadow .16s ease, filter .16s ease !important;
 }
-:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-next:hover,
 :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-submit:hover,
 :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-save:hover {
   transform: translateY(-2px) !important;
   filter: brightness(1.05) saturate(1.05);
   box-shadow: 0 16px 30px -10px rgba(35, 130, 154, .62) !important;
+}
+
+/* «Заполнить согласие» — вторичная: контур, при наведении заливка.
+   Так из двух кнопок видно, какая главная. */
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-next {
+  transition: transform .16s ease, background-color .16s ease, border-color .16s ease, color .16s ease !important;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-next:hover {
+  background-color: #eff8fa !important;
+  border-color: #1b7189 !important;
+  transform: translateY(-2px) !important;
 }
 :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-next:active,
 :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-submit:active,
