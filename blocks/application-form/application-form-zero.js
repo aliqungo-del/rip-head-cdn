@@ -376,6 +376,13 @@ window.RIP_APP_UPLOAD = {
     block.style.setProperty('height', 'auto', 'important');
     var shell = block.querySelector('.t396');
     if (shell) shell.style.setProperty('height', 'auto', 'important');
+
+    /* Слои Zero Block carrier и filter держат сохранённую высоту артборда
+       отдельно от него — это и была «пустота снизу» в попапе. */
+    ['.t396__carrier', '.t396__filter'].forEach(function (sel) {
+      var el = block.querySelector(sel);
+      if (el) el.style.setProperty('height', 'auto', 'important');
+    });
   }
 
   function measure() {
