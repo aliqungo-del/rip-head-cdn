@@ -1098,3 +1098,21 @@ html.rip-editor :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel
   background: #d9704f;
   box-shadow: 0 0 0 3px rgba(217, 112, 79, .16);
 }
+
+/* ============================================================
+   КНОПКА «СОГЛАСИЕ» ПОСЛЕ СОХРАНЕНИЯ
+   Из обязательного шага она превращается в правку: подпись меняется,
+   кнопка гаснет, чтобы не спорить по весу с «Отправить заявку».
+   ============================================================ */
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-next.is-done {
+  opacity: .68;
+  border-color: #9fc4cd !important;
+  color: #4f7781 !important;
+  background-color: #f7fafb !important;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-next.is-done:hover {
+  opacity: 1;
+  border-color: #23829a !important;
+  color: #14505f !important;
+  background-color: #eef8fa !important;
+}
