@@ -602,6 +602,7 @@ window.RIP_APP_UPLOAD = {
     show: show,
     programs: function () { return programs; },
     saveConsent: saveConsent,
+    upload: uploadFile,
     submit: submitMain,
     measure: measure
   };
