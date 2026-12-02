@@ -313,6 +313,14 @@
   function init() {
     block = document.querySelector('#rec6450855901, .uc-rip-app');
     if (!block) return;
+    /* Тильда рисует Zero Block асинхронно: ждём, пока появятся панели и
+       родное поле программы, иначе связка встанет на пустой DOM */
+    var ready = block.querySelector('.rip-app-p1') && block.querySelector('[name="program"]');
+    if (!ready) {
+      init.tries = (init.tries || 0) + 1;
+      if (init.tries < 80) setTimeout(init, 100);
+      return;
+    }
     viewport = block.querySelector('.rip-app__viewport');
     /* порядок в DOM у Zero Block свой (по zindex), поэтому панели берём по классам */
     var p1 = block.querySelector('.rip-app-p1');
@@ -332,6 +340,13 @@
       panels[0].classList.add('is-active');
       measure();
       window.addEventListener('resize', measure);
+      window.addEventListener('load', measure);
+      /* поля дорисовываются, шрифт догружается — высота меняется */
+      [0, 120, 400, 900, 1600].forEach(function (t) { setTimeout(measure, t); });
+      if (window.ResizeObserver) {
+        var ro = new ResizeObserver(function () { measure(); });
+        panels.forEach(function (p) { ro.observe(p); });
+      }
     }
 
     buildCombo();
