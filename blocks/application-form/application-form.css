@@ -1123,3 +1123,12 @@ html.rip-editor :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel
   color: #14505f !important;
   background-color: #eef8fa !important;
 }
+
+/* кнопка «Отправить», пока собирается документ */
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-submit.is-busy {
+  opacity: .8;
+  pointer-events: none;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-submit.is-busy .tn-atom {
+  cursor: progress;
+}
