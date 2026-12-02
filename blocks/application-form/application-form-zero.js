@@ -304,7 +304,7 @@
       show(1);
       return;
     }
-    var native = formA.querySelector('.t-submit');
+    var native = formA.querySelector('.t-submit') || formA.querySelector('button[type=submit]');
     if (native) native.click();
     else if (formA.requestSubmit) formA.requestSubmit();
   }
@@ -314,7 +314,10 @@
     block = document.querySelector('#rec6450855901, .uc-rip-app');
     if (!block) return;
     viewport = block.querySelector('.rip-app__viewport');
-    panels = [].slice.call(block.querySelectorAll('.rip-app__panel'));
+    /* порядок в DOM у Zero Block свой (по zindex), поэтому панели берём по классам */
+    var p1 = block.querySelector('.rip-app-p1');
+    var p2 = block.querySelector('.rip-app-p2');
+    panels = [p1 || block.querySelector('.rip-app__panel'), p2].filter(Boolean);
 
     formA = panels[0] && panels[0].querySelector('form');
     formB = panels[1] && panels[1].querySelector('form');
@@ -322,7 +325,7 @@
     hoursSel = formA && formA.querySelector('[name="hours"]');
 
     /* родные кнопки отправки прячем: у нас свои */
-    [].forEach.call(block.querySelectorAll('.t-form__submit'), function (el) { el.style.display = 'none'; });
+    [].forEach.call(block.querySelectorAll('.tn-form__submit'), function (el) { el.style.display = 'none'; });
 
     if (panels.length > 1) {
       active = panels[0];
