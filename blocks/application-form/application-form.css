@@ -1006,3 +1006,80 @@ html.rip-editor :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel
 :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-combo.is-open .rip-hours__arrow {
   transform: rotate(-135deg);
 }
+
+/* ============================================================
+   ПОЧИНКИ ПО ЗАМЕЧАНИЯМ
+   ============================================================ */
+
+/* 1. Поле часов вылезало за карточку: у кнопки не было border-box,
+      и padding прибавлялся к width: 100%. */
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-hours__control,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-hours,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-hours__native {
+  box-sizing: border-box !important;
+}
+
+/* 2. Наведение должно повторять скругление элемента, а не рисовать
+      прямоугольник. У группы Zero Block фон и рамка лежат на обёртке
+      .tn-molecule, поэтому красим её, а не саму группу. */
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-drop {
+  border-radius: 16px !important;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-drop > .tn-molecule {
+  border-radius: 16px !important;
+  transition: background-color .16s ease;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-drop:hover > .tn-molecule {
+  background-color: #f4fbfc !important;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-drop.is-drag > .tn-molecule {
+  background-color: #eef8fa !important;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-drop.is-filled > .tn-molecule {
+  background-color: #f5fbf8 !important;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-drop.is-error > .tn-molecule {
+  background-color: #fffafa !important;
+}
+/* сама группа при наведении не заливается прямоугольником */
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-drop:hover,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-drop.is-drag,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-drop.is-filled,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-drop.is-error {
+  background: transparent !important;
+}
+
+/* кнопки: скругление на обёртке, чтобы тень/подъём повторяли форму */
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-next,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-submit,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-save {
+  border-radius: 16px !important;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-back {
+  border-radius: 12px !important;
+}
+
+/* пункты списков — скругление совпадает с подсветкой */
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-combo__opt {
+  border-radius: 10px;
+}
+
+/* 3. Подпись «обязательный шаг» под кнопкой согласия */
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-required {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #b4573f;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-required::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d9704f;
+  box-shadow: 0 0 0 3px rgba(217, 112, 79, .16);
+}
