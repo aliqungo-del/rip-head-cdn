@@ -394,9 +394,15 @@ window.RIP_APP_UPLOAD = {
 
     var m = file.name.match(/\.([a-z0-9]+)$/i);
     var ext = (m ? m[1] : 'bin').toLowerCase();
+    /* Имя объекта — точное время загрузки: «02.12.2026 14:39.fax».
+       Рядом фамилия из заявки, если уже введена: так файл находят глазами. */
     var d = new Date();
-    var ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-    var key = cfgU.folder + '/' + ym + '/' + uid() + '.' + ext;
+    var pad = function (n) { return String(n).length < 2 ? '0' + n : String(n); };
+    var stamp = pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear() +
+                ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    var surname = formA && formA.querySelector('[name="lastname"]');
+    surname = surname ? String(surname.value || '').trim().replace(/[\\/:*?"<>|]+/g, '').slice(0, 40) : '';
+    var key = cfgU.folder + '/' + stamp + (surname ? ' ' + surname : '') + '.' + ext;
 
     var fd = new FormData();
     Object.keys(cfgU.fields).forEach(function (k) { fd.append(k, cfgU.fields[k]); });
@@ -447,9 +453,15 @@ window.RIP_APP_UPLOAD = {
     });
 
     drop.addEventListener('click', function (e) {
+      /* ГРАБЛИ: клик по скрытому input всплывает обратно в зону и вызывает
+         этот же обработчик — получается рекурсия, и браузер молча глушит
+         диалог выбора файла (drag&drop при этом работает). Поэтому клик,
+         пришедший от самого input, игнорируем. */
+      if (e.target === fileInput) return;
       e.preventDefault();
       if (!uploading) fileInput.click();
     });
+    fileInput.addEventListener('click', function (e) { e.stopPropagation(); });
     ['dragenter', 'dragover'].forEach(function (t) {
       drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add('is-drag'); });
     });
