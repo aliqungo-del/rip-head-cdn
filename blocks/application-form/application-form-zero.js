@@ -804,11 +804,10 @@ window.RIP_APP_UPLOAD = {
     uploadPdf(new Blob([bytes], { type: 'application/pdf' }), resolve, 'pdf');
   }
 
-  function uploadPdf(blob, resolve) {
-      if (!uploadStamp) uploadStamp = stampNow();
-      var key = window.RIP_APP_UPLOAD.folder + '/' + uploadStamp + '/согласие.pdf';
-
+  function uploadPdf(blob, resolve, fmt) {
+    var ext = fmt === 'docx' ? 'docx' : 'pdf';
     if (!uploadStamp) uploadStamp = stampNow();
+    var key = window.RIP_APP_UPLOAD.folder + '/' + uploadStamp + '/согласие.' + ext;
     var key = window.RIP_APP_UPLOAD.folder + '/' + uploadStamp + '/согласие.pdf';
     postToStorage(blob, key, function (url, status) {
       var field = formA && formA.querySelector('[name="consent_pdf"]');
