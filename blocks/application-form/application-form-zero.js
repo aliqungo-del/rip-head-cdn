@@ -385,7 +385,9 @@ window.RIP_APP_UPLOAD = {
     hoursBtn.setAttribute('aria-haspopup', 'listbox');
     hoursBtn.setAttribute('aria-expanded', 'false');
     hoursBtn.innerHTML = '<span class="rip-hours__text">Сначала выберите программу</span>' +
-      '<span class="rip-field__arrow rip-hours__arrow" aria-hidden="true"></span>';
+      '<svg class="rip-hours__arrow" width="12" height="7" viewBox="0 0 12 7" aria-hidden="true">' +
+      '<path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+      'stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
     hoursList = document.createElement('div');
     hoursList.className = 'rip-combo__list';
@@ -393,7 +395,16 @@ window.RIP_APP_UPLOAD = {
 
     hoursWrap.appendChild(hoursBtn);
     hoursWrap.appendChild(hoursList);
-    hoursSel.parentNode.insertBefore(hoursWrap, hoursSel);
+
+    /* ГРАБЛИ: у Тильды select живёт внутри .t-select__wrapper, который сам
+       рисует рамку и свою стрелку. Когда мы переносим select к себе, пустая
+       обёртка остаётся и даёт прямоугольник поверх нашей стрелки. Поэтому
+       ставим свой блок СНАРУЖИ обёртки, а обёртку прячем. */
+    var tilda = hoursSel.closest ? hoursSel.closest('.t-select__wrapper') : null;
+    var host = tilda ? tilda.parentNode : hoursSel.parentNode;
+    host.insertBefore(hoursWrap, tilda || hoursSel);
+    if (tilda) tilda.style.display = 'none';
+
     hoursWrap.appendChild(hoursSel);
     hoursSel.classList.add('rip-hours__native');
 
