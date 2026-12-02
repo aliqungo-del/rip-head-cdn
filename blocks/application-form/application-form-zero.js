@@ -29,6 +29,239 @@ window.RIP_APP_UPLOAD = {
 };
 
 /* ============================================================
+   ФОРМА ЗАЯВКИ — PDF согласия.
+   Файл-источник: blocks/application-form/application-form-pdf.js
+
+   Что делает: собирает документ «Согласие на обработку персональных
+   данных» из введённых полей и отдаёт его файлом PDF.
+
+   Почему в браузере, а не функцией Облака: функции проекта публикуются
+   в консоли руками, инструментов деплоя в репозитории нет. Здесь PDF
+   собирается на месте и заливается в хранилище той же подписью, что и
+   скан диплома. Ссылка уходит в скрытое поле consent_pdf.
+
+   Как собирается: текст рисуется на canvas (поэтому кириллица работает
+   без встраивания шрифта), страницы упаковываются в PDF как изображения
+   A4. Для документа-подписи этого достаточно; при желании PDF можно
+   перевести на серверную сборку с текстовым слоем.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var A4 = { w: 595.28, h: 841.89 };      /* размер страницы в пунктах */
+  var DPI = 150;
+  var PAGE_W = Math.round(A4.w / 72 * DPI);
+  var PAGE_H = Math.round(A4.h / 72 * DPI);
+  var MARGIN = Math.round(20 / 25.4 * DPI);   /* 20 мм */
+
+  function fmtDate(d) {
+    var p = function (n) { return String(n).length < 2 ? '0' + n : String(n); };
+    return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear();
+  }
+
+  /* Разбивка текста на строки по ширине с учётом слов */
+  function wrap(ctx, text, maxW) {
+    var words = String(text).split(/\s+/);
+    var lines = [], line = '';
+    for (var i = 0; i < words.length; i++) {
+      var test = line ? line + ' ' + words[i] : words[i];
+      if (ctx.measureText(test).width <= maxW || !line) line = test;
+      else { lines.push(line); line = words[i]; }
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  /* Основная сборка: массив блоков { text, size, bold, align, gap } */
+  function renderPages(blocks) {
+    var pages = [];
+    var canvas = document.createElement('canvas');
+    canvas.width = PAGE_W;
+    canvas.height = PAGE_H;
+    var ctx = canvas.getContext('2d');
+
+    var y = MARGIN;
+    var contentW = PAGE_W - MARGIN * 2;
+
+    function newPage() {
+      pages.push(canvas);
+      canvas = document.createElement('canvas');
+      canvas.width = PAGE_W;
+      canvas.height = PAGE_H;
+      ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, PAGE_W, PAGE_H);
+      y = MARGIN;
+    }
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, PAGE_W, PAGE_H);
+    ctx.textBaseline = 'top';
+
+    blocks.forEach(function (b) {
+      var size = b.size || 24;
+      var weight = b.bold ? '600' : '400';
+      ctx.font = weight + ' ' + size + 'px "Tilda Sans", Arial, sans-serif';
+      ctx.fillStyle = b.color || '#000000';
+
+      var lineH = Math.round(size * 1.45);
+      var lines = wrap(ctx, b.text, contentW);
+
+      lines.forEach(function (ln) {
+        if (y + lineH > PAGE_H - MARGIN) newPage();
+        var x = MARGIN;
+        if (b.align === 'center') x = Math.round((PAGE_W - ctx.measureText(ln).width) / 2);
+        ctx.font = weight + ' ' + size + 'px "Tilda Sans", Arial, sans-serif';
+        ctx.fillStyle = b.color || '#000000';
+        ctx.fillText(ln, x, y);
+        y += lineH;
+      });
+      y += b.gap == null ? Math.round(size * 0.55) : b.gap;
+    });
+
+    pages.push(canvas);
+    return pages;
+  }
+
+  /* --- минимальный PDF: страницы как JPEG-картинки A4 --- */
+  function dataUrlToBytes(dataUrl) {
+    var bin = atob(dataUrl.split(',')[1]);
+    var arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return arr;
+  }
+
+  function buildPdf(pages, title) {
+    var enc = new TextEncoder();
+    var chunks = [];
+    var offsets = [];
+    var size = 0;
+
+    function push(part) {
+      var bytes = typeof part === 'string' ? enc.encode(part) : part;
+      chunks.push(bytes);
+      size += bytes.length;
+    }
+
+    var objs = [];
+    var images = pages.map(function (cv) { return cv.toDataURL('image/jpeg', 0.92); });
+
+    /* нумерация объектов:
+       1 каталог, 2 страницы, затем на каждую страницу: Page + Contents + Image */
+    var pageIds = [];
+    var nextId = 3;
+
+    images.forEach(function () {
+      pageIds.push({ page: nextId, content: nextId + 1, image: nextId + 2 });
+      nextId += 3;
+    });
+
+    objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+    objs[2] = '<< /Type /Pages /Count ' + images.length + ' /Kids [' +
+      pageIds.map(function (p) { return p.page + ' 0 R'; }).join(' ') + '] >>';
+
+    var pdfPages = [];
+    images.forEach(function (dataUrl, i) {
+      var id = pageIds[i];
+      var bytes = dataUrlToBytes(dataUrl);
+      objs[id.page] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + A4.w + ' ' + A4.h + '] ' +
+        '/Resources << /XObject << /Im' + i + ' ' + id.image + ' 0 R >> >> /Contents ' + id.content + ' 0 R >>';
+      var content = 'q ' + A4.w + ' 0 0 ' + A4.h + ' 0 0 cm /Im' + i + ' Do Q';
+      objs[id.content] = '<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream';
+      pdfPages.push({ id: id.image, bytes: bytes, index: i });
+    });
+
+    push('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
+
+    var maxId = nextId - 1;
+    for (var n = 1; n <= maxId; n++) {
+      if (objs[n] === undefined) continue;
+      offsets[n] = size;
+      push(n + ' 0 obj\n' + objs[n] + '\nendobj\n');
+      /* картинки дописываем сразу после их объекта */
+      var img = pdfPages.filter(function (p) { return p.id === n; })[0];
+      if (img) {
+        offsets[n] = offsets[n];
+      }
+    }
+
+    /* Изображения — отдельными объектами (нужно потоковые данные) */
+    pdfPages.forEach(function (p) {
+      offsets[p.id] = size;
+      push(p.id + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + PAGE_W +
+        ' /Height ' + PAGE_H + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 ' +
+        '/Filter /DCTDecode /Length ' + p.bytes.length + ' >>\nstream\n');
+      push(p.bytes);
+      push('\nendstream\nendobj\n');
+    });
+
+    /* информация о документе */
+    var infoId = maxId + 1;
+    offsets[infoId] = size;
+    push(infoId + ' 0 obj\n<< /Title (' + (title || 'Consent') + ') /Producer (RIPP form) >>\nendobj\n');
+
+    var xrefStart = size;
+    var count = infoId + 1;
+    var xref = 'xref\n0 ' + count + '\n0000000000 65535 f \n';
+    for (var k = 1; k < count; k++) {
+      var off = offsets[k] === undefined ? 0 : offsets[k];
+      xref += ('0000000000' + off).slice(-10) + ' 00000 n \n';
+    }
+    push(xref);
+    push('trailer\n<< /Size ' + count + ' /Root 1 0 R /Info ' + infoId + ' 0 R >>\nstartxref\n' + xrefStart + '\n%%EOF\n');
+
+    var total = new Uint8Array(size);
+    var at = 0;
+    chunks.forEach(function (c) { total.set(c, at); at += c.length; });
+    return total;
+  }
+
+  /* --- текст согласия из данных формы --- */
+  function consentBlocks(v) {
+    var today = fmtDate(new Date());
+    var fio = [v.lastname, v.firstname, v.middlename].filter(Boolean).join(' ');
+    return [
+      { text: 'Согласие на обработку персональных данных', size: 30, bold: true, align: 'center', gap: 18 },
+      { text: 'АНО ДПО «Региональный институт профессиональной переподготовки»', size: 20, color: '#555555', align: 'center', gap: 26 },
+
+      { text: 'Я, ' + (fio || '____________________') + ', дата рождения ' + (v.birthdate || '________') +
+        ', зарегистрирован(а) по адресу: ' + (v.address || '____________________') + '.', size: 22, gap: 14 },
+
+      { text: 'Документ, удостоверяющий личность: паспорт серия ' + (v.pass_series || '____') +
+        ' № ' + (v.pass_number || '______') + ', выдан ' + (v.pass_issued || '____________________') +
+        ' ' + (v.pass_date || '________') + ' г. Номер СНИЛС: ' + (v.snils || '___________').trim() + '.', size: 22, gap: 18 },
+
+      { text: 'Даю свое согласие на обработку в АНО ДПО «РИПП» моих персональных данных, относящихся исключительно к перечисленным ниже категориям персональных данных: фамилия, имя, отчество; дата рождения; адрес регистрации по месту жительства; тип документа, удостоверяющего личность; данные документа, удостоверяющего личность; номер СНИЛС.', size: 22, gap: 14 },
+
+      { text: 'Настоящее согласие предоставляется мной на осуществление действий в отношении моих персональных данных, включая (без ограничения) сбор, систематизацию, накопление, хранение, уточнение (обновление, изменение), использование, передачу третьим лицам для осуществления действий по обмену информацией, обезличивание, блокирование персональных данных, а также осуществление любых иных действий, предусмотренных действующим законодательством Российской Федерации.', size: 22, gap: 14 },
+
+      { text: 'Я проинформирован, что Автономная некоммерческая организация дополнительного профессионального образования «Региональный институт профессиональной переподготовки» (АНО ДПО «РИПП») гарантирует обработку моих персональных данных в соответствии с действующим законодательством Российской Федерации как неавтоматизированным, так и автоматизированным способами.', size: 22, gap: 14 },
+
+      { text: 'Данное согласие действует до достижения целей обработки персональных данных или в течение срока хранения информации.', size: 22, gap: 14 },
+      { text: 'Данное согласие может быть отозвано в любой момент по моему письменному заявлению.', size: 22, gap: 26 },
+
+      { text: 'Я подтверждаю, что, давая согласие на обработку персональных данных, я действую по собственной воле и в своих интересах.', size: 22, gap: 34 },
+
+      { text: 'Дата: ' + today + '                                        Подпись: ______________________', size: 22, gap: 10 },
+      { text: 'Программа обучения: ' + (v.program || '____________________'), size: 20, color: '#555555', gap: 6 },
+      { text: 'Время обучения: ' + (v.hours ? v.hours + ' ч' : '________'), size: 20, color: '#555555', gap: 6 },
+      { text: 'Заявка подана через сайт slav-institut.ru', size: 18, color: '#777777', gap: 0 }
+    ];
+  }
+
+  function makeConsentPdf(values) {
+    var pages = renderPages(consentBlocks(values));
+    return buildPdf(pages, 'Consent');
+  }
+
+  window.RipAppPdf = {
+    make: makeConsentPdf,
+    blocks: consentBlocks,
+    pageSize: { w: PAGE_W, h: PAGE_H }
+  };
+})();
+
+/* ============================================================
    ФОРМА ЗАЯВКИ НА ZERO BLOCK — связка (часть 2 для страницы).
    Файл-источник: blocks/application-form/application-form-zero.js
 
@@ -486,6 +719,69 @@ window.RIP_APP_UPLOAD = {
     hoursBtn.disabled = !!hoursSel.disabled;
     hoursBtn.classList.toggle('is-disabled', !!hoursSel.disabled);
   }
+  /* ---------------- общий помощник загрузки в хранилище ----------------
+     Один и тот же путь для скана диплома и для PDF согласия. */
+  function stampNow() {
+    var d = new Date();
+    var pad = function (n) { return String(n).length < 2 ? '0' + n : String(n); };
+    return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear() +
+           ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  function postToStorage(blob, key, cb) {
+    var cfgU = window.RIP_APP_UPLOAD;
+    if (!cfgU || !blob) return cb(null, 0);
+    var fd = new FormData();
+    Object.keys(cfgU.fields).forEach(function (k) { fd.append(k, cfgU.fields[k]); });
+    fd.append('key', key);
+    fd.append('Content-Type', blob.type || 'application/octet-stream');
+    fd.append('file', blob, key.split('/').pop());
+
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', cfgU.endpoint + '/' + cfgU.bucket, true);
+    xhr.onload = function () {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        cb(cfgU.endpoint + '/' + cfgU.bucket + '/' + key.split('/').map(encodeURIComponent).join('/'), xhr.status);
+      } else {
+        cb(null, xhr.status);
+      }
+    };
+    xhr.onerror = function () { cb(null, 0); };
+    try { xhr.send(fd); } catch (e) { cb(null, 0); }
+  }
+
+  /* ---------------- PDF согласия ----------------
+     Собирается из полей согласия и уезжает в хранилище отдельным файлом
+     (скан диплома остаётся своим файлом — склеивать не нужно). */
+  function buildConsentPdf() {
+    return new Promise(function (resolve) {
+      if (!window.RipAppPdf || !formB) return resolve(null);
+
+      var v = {
+        lastname: val(formA, 'lastname'), firstname: val(formA, 'firstname'), middlename: val(formA, 'middlename'),
+        program: val(formA, 'program'), hours: val(formA, 'hours'),
+        birthdate: val(formB, 'c_birth'), address: val(formB, 'c_address'),
+        pass_series: val(formB, 'c_pass_series'), pass_number: val(formB, 'c_pass_number'),
+        pass_issued: val(formB, 'c_pass_issued'), pass_date: val(formB, 'c_pass_date'),
+        snils: val(formB, 'c_snils')
+      };
+
+      var bytes;
+      try { bytes = window.RipAppPdf.make(v); }
+      catch (e) { if (window.console) console.error('[rip-app] PDF: ' + e.message); return resolve(null); }
+
+      var blob = new Blob([bytes], { type: 'application/pdf' });
+      if (!uploadStamp) uploadStamp = stampNow();
+      var key = window.RIP_APP_UPLOAD.folder + '/' + uploadStamp + '/согласие.pdf';
+
+      postToStorage(blob, key, function (url, status) {
+        var field = formA && formA.querySelector('[name="consent_pdf"]');
+        if (url && field) field.value = url;
+        if (!url && window.console) console.error('[rip-app] PDF не загрузился, статус ' + status);
+        resolve(url);
+      });
+    });
+  }
   /* ------------------------------------------------- загрузка скана --- */
   /* Файл идёт из браузера прямо в Object Storage подписью: на сервер сайта
      ничего не попадает. В заявку уезжает только ссылка — в скрытое поле
@@ -698,6 +994,15 @@ window.RIP_APP_UPLOAD = {
     panels = [p1 || block.querySelector('.rip-app__panel'), p2].filter(Boolean);
 
     formA = panels[0] && panels[0].querySelector('form');
+    /* поле для ссылки на PDF согласия: добавляем в основную форму, чтобы
+       ссылка уходила в заявку вместе с остальными данными */
+    if (formA && !formA.querySelector('[name="consent_pdf"]')) {
+      var cp = document.createElement('input');
+      cp.type = 'hidden';
+      cp.name = 'consent_pdf';
+      cp.value = '';
+      formA.appendChild(cp);
+    }
     formB = panels[1] && panels[1].querySelector('form');
     progInput = formA && formA.querySelector('[name="program"]');
     hoursSel = formA && formA.querySelector('[name="hours"]');
@@ -734,7 +1039,7 @@ window.RIP_APP_UPLOAD = {
       var t = e.target;
       if (t.closest && t.closest('.rip-app-next')) { e.preventDefault(); show(1); }
       else if (t.closest && t.closest('.rip-app-back')) { e.preventDefault(); show(0); }
-      else if (t.closest && t.closest('.rip-app-save')) { e.preventDefault(); if (saveConsent()) show(0); }
+      else if (t.closest && t.closest('.rip-app-save')) { e.preventDefault(); if (saveConsent()) { show(0); buildConsentPdf(); } }
       else if (t.closest && t.closest('.rip-app-submit')) { e.preventDefault(); submitMain(); }
     });
 
@@ -766,6 +1071,7 @@ window.RIP_APP_UPLOAD = {
     programs: function () { return programs; },
     saveConsent: saveConsent,
     upload: uploadFile,
+    pdf: buildConsentPdf,
     submit: submitMain,
     measure: measure
   };
