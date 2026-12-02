@@ -1,0 +1,319 @@
+<!-- =====================================================================
+     РАЗМЕТКА БЛОКА ФОРМЫ ЗАЯВКИ (ЧАСТЬ 0).
+     Единственный источник: её копируют и демо-стенд, и блок T123 на странице.
+     В сниппет и в демо попадает автоматически:
+       • сниппет — node tools/make-block.mjs
+       • демо    — node tools/sync-demos.mjs
+     Руками в demo/snippet не дублировать.
+     ===================================================================== -->
+
+<!-- иконки блока: спрайт живёт внутри блока, чтобы страница и демо были одинаковыми -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="af-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.6-3.6 3.4-5.6 7.2-5.6s6.6 2 7.2 5.6"/>
+    </symbol>
+    <symbol id="af-cap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 4 2.8 8.4 12 12.8l9.2-4.4z"/><path d="M6.4 10.5v3.8c0 1.7 2.5 3.1 5.6 3.1s5.6-1.4 5.6-3.1v-3.8"/><path d="M21.2 8.4v4.4"/>
+    </symbol>
+    <symbol id="af-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="8"/><path d="M12 7.6V12l3.1 1.9"/>
+    </symbol>
+    <symbol id="af-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6.3 3.9h3l1.4 3.5-1.9 1.4a12.2 12.2 0 0 0 5.6 5.6l1.4-1.9 3.5 1.4v3c0 1-.8 1.8-1.8 1.8A15.7 15.7 0 0 1 4.5 5.7c0-1 .8-1.8 1.8-1.8z"/>
+    </symbol>
+    <symbol id="af-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3.4" y="5.6" width="17.2" height="12.8" rx="2.4"/><path d="m4.7 8.3 7.3 4.9 7.3-4.9"/>
+    </symbol>
+    <symbol id="af-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 16.2V4.6"/><path d="m7.7 8.9 4.3-4.3 4.3 4.3"/><path d="M4.7 15.4v2.5a2.2 2.2 0 0 0 2.2 2.2h10.2a2.2 2.2 0 0 0 2.2-2.2v-2.5"/>
+    </symbol>
+    <symbol id="af-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m4.8 12.4 4.6 4.5 9.8-9.8"/>
+    </symbol>
+    <symbol id="af-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10.4 5.6 4 12l6.4 6.4"/><path d="M4.4 12h15.2"/>
+    </symbol>
+    <symbol id="af-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M13.6 5.6 20 12l-6.4 6.4"/><path d="M19.6 12H4.4"/>
+    </symbol>
+    <symbol id="af-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3.6" y="5.5" width="16.8" height="14.9" rx="2.4"/><path d="M3.6 10.1h16.8"/><path d="M8.2 3.4v3.5"/><path d="M15.8 3.4v3.5"/>
+    </symbol>
+    <symbol id="af-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 20.8s6.3-5.9 6.3-10.2a6.3 6.3 0 1 0-12.6 0C5.7 14.9 12 20.8 12 20.8z"/><circle cx="12" cy="10.4" r="2.3"/>
+    </symbol>
+    <symbol id="af-id" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3.4" y="4.7" width="17.2" height="14.6" rx="2.4"/><circle cx="8.6" cy="10.9" r="1.9"/><path d="M5.5 16.2c.4-1.5 1.6-2.3 3.1-2.3s2.7.8 3.1 2.3"/><path d="M14.7 9.7h3.4"/><path d="M14.7 13.2h3.4"/>
+    </symbol>
+    <symbol id="af-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9.7 4 7.7 20"/><path d="M16.3 4l-2 16"/><path d="M4.5 9.2h15.1"/><path d="M3.7 14.8h15.1"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="demo-page">
+  <div class="demo-intro">
+    <h1>Стенд: форма заявки</h1>
+    <p>Две панели в одном окне. Ниже — только пульт стенда, в блок он не входит.</p>
+  </div>
+
+  <div class="demo-panel">
+    <div class="demo-row">
+      <button type="button" data-demo="next">Заполнить согласие →</button>
+      <button type="button" data-demo="back">← Назад</button>
+      <button type="button" class="ghost" data-demo="stress">Длинное согласие</button>
+      <button type="button" class="ghost" data-demo="reset">Сброс</button>
+    </div>
+    <div class="demo-status" id="demo-status"></div>
+  </div>
+
+  <!-- ============================ БЛОК ============================ -->
+  <div id="rec9000000001" class="r t-rec uc-rip-app" data-animationappear="off" data-record-type="396">
+    <div class="t396">
+      <div class="t396__artboard rendered" data-artboard-heightmode="hug"
+           style="height:900px;background:transparent;padding:0;display:flex;flex-direction:row;align-items:flex-start;justify-content:center;box-sizing:border-box;overflow:hidden;">
+        <div class="t396__group tn-group rip-app__viewport t396__elem-flex" data-group-id="1790680291960000101"
+             style="top:0;left:272px;width:736px;height:auto;">
+          <div class="tn-molecule" style="display:flex;flex-direction:column;gap:0;padding:0;">
+
+            <!-- ================= ПАНЕЛЬ 1 ================= -->
+            <div class="t396__group tn-group rip-app__panel t396__elem-flex" data-group-id="1790680291960000102"
+                 style="top:0;left:0;width:736px;height:auto;">
+              <div class="tn-molecule" style="display:flex;flex-direction:column;height:auto;">
+
+                <div class="rip-app__body">
+
+                  <div class="rip-app__steps" aria-hidden="true">
+                    <span class="rip-app__step is-on"></span>
+                    <span class="rip-app__step"></span>
+                  </div>
+
+                  <span class="rip-app__kicker">Заявка на обучение</span>
+                  <h2 class="rip-app__title">Оставьте заявку на&nbsp;обучение</h2>
+                  <p class="rip-app__lead">Заполните данные — мы свяжемся с вами, уточним детали и подготовим договор.</p>
+
+                  <form class="rip-app__form" name="rip-application" novalidate>
+
+                    <!-- 1. Личные данные -->
+                    <div class="rip-app__sect">
+                      <span class="rip-app__sect-num">1</span>
+                      <span class="rip-app__sect-title">Личные данные</span>
+                    </div>
+                    <div class="rip-app__grid rip-app__grid--3">
+                      <label class="rip-field">
+                        <span class="rip-field__label">Фамилия</span>
+                        <span class="rip-field__box">
+                          <input class="rip-field__input" type="text" name="lastname" placeholder="Иванов" autocomplete="family-name">
+                          <span class="rip-field__ico"><svg><use href="#af-user"/></svg></span>
+                        </span>
+                      </label>
+                      <label class="rip-field">
+                        <span class="rip-field__label">Имя</span>
+                        <span class="rip-field__box">
+                          <input class="rip-field__input" type="text" name="firstname" placeholder="Иван" autocomplete="given-name">
+                          <span class="rip-field__ico"><svg><use href="#af-user"/></svg></span>
+                        </span>
+                      </label>
+                      <label class="rip-field">
+                        <span class="rip-field__label">Отчество</span>
+                        <span class="rip-field__box">
+                          <input class="rip-field__input" type="text" name="middlename" placeholder="Иванович" autocomplete="additional-name">
+                          <span class="rip-field__ico"><svg><use href="#af-user"/></svg></span>
+                        </span>
+                      </label>
+                    </div>
+
+                    <!-- 2. Программа -->
+                    <div class="rip-app__sect">
+                      <span class="rip-app__sect-num">2</span>
+                      <span class="rip-app__sect-title">Программа</span>
+                    </div>
+                    <div class="rip-app__grid rip-app__grid--2-1">
+                      <label class="rip-field">
+                        <span class="rip-field__label">Наименование программы обучения</span>
+                        <span class="rip-field__box">
+                          <input class="rip-field__input" type="text" name="program" placeholder="Начните вводить название" autocomplete="off">
+                          <span class="rip-field__ico"><svg><use href="#af-cap"/></svg></span>
+                        </span>
+                      </label>
+                      <label class="rip-field">
+                        <span class="rip-field__label">Время обучения</span>
+                        <span class="rip-field__box">
+                          <select class="rip-field__select is-empty" name="hours">
+                            <option value="">Выберите часы</option>
+                            <option value="72">72 ч</option>
+                            <option value="256">256 ч</option>
+                          </select>
+                          <span class="rip-field__ico"><svg><use href="#af-clock"/></svg></span>
+                          <span class="rip-field__arrow"></span>
+                        </span>
+                      </label>
+                    </div>
+
+                    <!-- 3. Контакты -->
+                    <div class="rip-app__sect">
+                      <span class="rip-app__sect-num">3</span>
+                      <span class="rip-app__sect-title">Контакты</span>
+                    </div>
+                    <div class="rip-app__grid rip-app__grid--2">
+                      <label class="rip-field">
+                        <span class="rip-field__label">Телефон</span>
+                        <span class="rip-field__box">
+                          <input class="rip-field__input" type="tel" name="phone" placeholder="+7 (999) 999-99-99" autocomplete="tel">
+                          <span class="rip-field__ico"><svg><use href="#af-phone"/></svg></span>
+                        </span>
+                      </label>
+                      <label class="rip-field">
+                        <span class="rip-field__label">Электронная почта</span>
+                        <span class="rip-field__box">
+                          <input class="rip-field__input" type="email" name="email" placeholder="example@mail.ru" autocomplete="email">
+                          <span class="rip-field__ico"><svg><use href="#af-mail"/></svg></span>
+                        </span>
+                      </label>
+                    </div>
+
+                    <!-- 4. Документ -->
+                    <div class="rip-app__sect">
+                      <span class="rip-app__sect-num">4</span>
+                      <span class="rip-app__sect-title">Документ об образовании</span>
+                    </div>
+                    <div class="rip-app__grid rip-app__grid--1">
+                      <label class="rip-field">
+                        <span class="rip-field__label">Просим вас загрузить скан или фото документа об среднем профессиональном или высшем образовании без приложения</span>
+                        <button type="button" class="rip-drop" data-rip-app-drop>
+                          <span class="rip-drop__ico"><svg><use href="#af-upload"/></svg></span>
+                          <span class="rip-drop__text">
+                            <span class="rip-drop__title">Выбрать файл</span>
+                            <span class="rip-drop__hint">PDF, JPG или PNG, до 10 МБ</span>
+                          </span>
+                        </button>
+                      </label>
+                    </div>
+
+                    <button type="button" class="rip-btn rip-btn--next" data-rip-app-next>
+                      Заполнить согласие
+                      <svg aria-hidden="true"><use href="#af-arrow-right"/></svg>
+                    </button>
+
+                    <button type="button" class="rip-btn rip-btn--next" data-rip-app-edit hidden>
+                      Изменить согласие
+                      <svg aria-hidden="true"><use href="#af-arrow-right"/></svg>
+                    </button>
+
+                    <button type="button" class="rip-btn rip-btn--next" data-rip-app-submit disabled>
+                      Отправить заявку на обучение
+                    </button>
+
+                    <p class="rip-app__note">Нажимая кнопку, вы соглашаетесь с обработкой персональных данных</p>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <!-- ================= ПАНЕЛЬ 2 ================= -->
+            <div class="t396__group tn-group rip-app__panel t396__elem-flex" data-group-id="1790680291960000106"
+                 style="top:400px;left:0;width:736px;height:auto;">
+              <div class="tn-molecule" style="display:flex;flex-direction:column;height:auto;">
+
+                <div class="rip-app__body">
+
+                  <div class="rip-app__steps" aria-hidden="true">
+                    <span class="rip-app__step is-on"></span>
+                    <span class="rip-app__step is-on"></span>
+                  </div>
+
+                  <button type="button" class="rip-btn rip-btn--ghost rip-app__back" data-rip-app-back>
+                    <svg aria-hidden="true"><use href="#af-arrow-left"/></svg>
+                    Назад к заявке
+                  </button>
+
+                  <p class="rip-app__lead rip-app__lead--doc">
+                    Для возможности оформить договор на обучение заполните, пожалуйста, согласие на обработку
+                    персональных данных, внеся запрашиваемую информацию в соответствующие поля для заполнения.
+                    Обработка персональных данных осуществляется образовательной организацией
+                    АНО ДПО «РИПП» в соответствии с Федеральным законом от 27.07.2006 № 152-ФЗ
+                    «О персональных данных», активная ссылка
+                    <a href="https://functions.yandexcloud.net/d4e2676e5t5vinodgo86?file=%D0%9B%D0%BE%D0%BA%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B5%20%D0%B0%D0%BA%D1%82%D1%8B%2F%D0%9F%D0%BE%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%BE%20%D0%BF%D0%B5%D1%80%D1%81%D0%BE%D0%BD%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D1%85%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%2F%D0%9F%D0%BE%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%BE%20%D0%BF%D0%B5%D1%80%D1%81%D0%BE%D0%BD%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D1%85%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%20%D0%90%D0%9D%D0%9E%20%D0%94%D0%9F%D0%9E%20%D0%A0%D0%98%D0%9F%D0%9F%20(%D0%BD%D0%BE%D0%B2%D0%B0%D1%8F%20%D1%80%D0%B5%D0%B4%D0%B0%D0%BA%D1%86%D0%B8%D1%8F%202026%2C%20%D1%81%20%D1%80%D0%B0%D0%B7%D0%B4%D0%B5%D0%BB%D0%BE%D0%BC%20%D0%BE%D0%B1%20%D0%BE%D0%B1%D1%83%D1%87%D0%B0%D1%8E%D1%89%D0%B8%D1%85%D1%81%D1%8F).pdf&mode=open"
+                       target="_blank" rel="noopener noreferrer">«Политикой конфиденциальности»</a>, а также
+                    в соответствии с требованиями законодательства в сфере образования, в частности, согласно
+                    Федеральному закону от 29.12.2012 № 273-ФЗ «Об образовании в Российской Федерации»
+                    образовательные организации обязаны передавать в ФИС ФРДО («Федеральный реестр сведений
+                    о документах об образовании и (или) о квалификации, документах об обучении») сведения
+                    о выданных документах. Для корректного, достоверного и своевременного внесения сведений
+                    в реестр требуются персональные данные обучающегося, позволяющие однозначно
+                    идентифицировать лицо и связать выданный документ с конкретным человеком.
+                  </p>
+
+                  <h2 class="rip-app__title rip-app__title--doc">Согласие на обработку персональных данных</h2>
+
+                  <div class="rip-doc">
+                    <p>
+                      Я,
+                      <input class="rip-inl" type="text" name="c_lastname" placeholder="Фамилия" style="width:12ch">
+                      <input class="rip-inl" type="text" name="c_firstname" placeholder="Имя" style="width:11ch">
+                      <input class="rip-inl" type="text" name="c_middlename" placeholder="Отчество" style="width:13ch">,
+                      дата рождения
+                      <input class="rip-inl" type="text" name="c_birth" placeholder="__.__.____" inputmode="numeric" style="width:10ch">,
+                      адрес регистрации по месту жительства
+                      <input class="rip-inl" type="text" name="c_address" placeholder="город, улица, дом, кв." style="width:100%">,
+                      паспорт:
+                      <span class="rip-doc__row">серия
+                        <input class="rip-inl" type="text" name="c_pass_series" placeholder="00 00" inputmode="numeric" style="width:7ch">
+                        №
+                        <input class="rip-inl" type="text" name="c_pass_number" placeholder="000000" inputmode="numeric" style="width:9ch">,
+                      </span>
+                      кем выдан
+                      <input class="rip-inl" type="text" name="c_pass_issued" placeholder="кем выдан" style="width:100%">,
+                      дата выдачи
+                      <input class="rip-inl" type="text" name="c_pass_date" placeholder="__.__.____" inputmode="numeric" style="width:10ch">,
+                      СНИЛС
+                      <input class="rip-inl" type="text" name="c_snils" placeholder="___-___-___ 00" inputmode="numeric" style="width:16ch">,
+                      даю свое согласие на обработку в АНО ДПО «РИПП» моих персональных данных, относящихся
+                      исключительно к перечисленным ниже категориям персональных данных: фамилия, имя, отчество;
+                      дата рождения; адрес регистрации по месту жительства; тип документа, удостоверяющего
+                      личность; данные документа, удостоверяющего личность; номер СНИЛС.
+                    </p>
+                    <p>
+                      Настоящее согласие предоставляется мной на осуществление действий в отношении моих
+                      персональных данных, включая (без ограничения) сбор, систематизацию, накопление, хранение,
+                      уточнение (обновление, изменение), использование, передачу третьим лицам для осуществления
+                      действий по обмену информацией, обезличивание, блокирование персональных данных, а также
+                      осуществление любых иных действий, предусмотренных действующим законодательством
+                      Российской Федерации.
+                    </p>
+                    <p>
+                      Я проинформирован, что Автономная некоммерческая организация дополнительного
+                      профессионального образования «Региональный институт профессиональной переподготовки»
+                      (АНО ДПО «РИПП») гарантирует обработку моих персональных данных в соответствии
+                      с действующим законодательством Российской Федерации как неавтоматизированным,
+                      так и автоматизированным способами.
+                    </p>
+                    <p>
+                      Данное согласие действует до достижения целей обработки персональных данных или
+                      в течение срока хранения информации.
+                    </p>
+                    <p>
+                      Данное согласие может быть отозвано в любой момент по моему письменному заявлению.
+                    </p>
+                  </div>
+
+                  <label class="rip-check">
+                    <input type="checkbox" name="c_confirm">
+                    <span class="rip-check__box"><svg aria-hidden="true"><use href="#af-check"/></svg></span>
+                    <span class="rip-check__text">Я подтверждаю, что, давая согласие на обработку персональных данных, я действую по собственной воле и в своих интересах.</span>
+                  </label>
+
+                  <button type="button" class="rip-btn rip-btn--next" data-rip-app-save>
+                    Сохранить и вернуться к заявке
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
