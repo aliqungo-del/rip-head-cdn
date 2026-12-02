@@ -992,19 +992,24 @@ html.rip-editor :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel
   background: #f7fafb;
   cursor: not-allowed;
 }
+/* стрелка — SVG: поворот ровный при любом размере */
 :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-hours__arrow {
   position: static;
   margin: 0;
   flex: 0 0 auto;
-  width: 9px;
-  height: 9px;
-  border-right: 2px solid #8ea7ae;
-  border-bottom: 2px solid #8ea7ae;
-  transform: rotate(45deg);
-  transition: transform .2s ease;
+  display: block;
+  width: 12px;
+  height: 7px;
+  color: #8ea7ae;
+  transform-origin: 50% 50%;
+  transition: transform .22s ease, color .18s ease;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-hours__control:hover .rip-hours__arrow {
+  color: #5f7f87;
 }
 :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-combo.is-open .rip-hours__arrow {
-  transform: rotate(-135deg);
+  color: #23829a;
+  transform: rotate(180deg);
 }
 
 /* ============================================================
