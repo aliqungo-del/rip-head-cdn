@@ -191,6 +191,7 @@ window.RIP_APP_UPLOAD = {
     progInput.addEventListener('input', function () {
       picked = null;
       resetHours();
+    syncHoursUI();
       render(true);
     });
     progInput.addEventListener('blur', function () {
@@ -299,6 +300,8 @@ window.RIP_APP_UPLOAD = {
       hoursSel.classList.add('is-empty');
     }
     hoursSel.dispatchEvent(new Event('change', { bubbles: true }));
+    syncHoursUI();
+    if (hoursWrap && hoursWrap.classList.contains('is-open')) renderHours();
     measure();
   }
 
@@ -309,6 +312,8 @@ window.RIP_APP_UPLOAD = {
     hoursSel.disabled = true;
     hoursSel.setAttribute('disabled', 'disabled');
     hoursSel.classList.add('is-empty');
+    syncHoursUI();
+    closeHours();
     measure();
   }
 
@@ -363,6 +368,113 @@ window.RIP_APP_UPLOAD = {
     return true;
   }
 
+  /* ---------------------------------- свой список часов ---
+     Родной <select> прячем: он остаётся в форме (значение уходит в заявку),
+     а человек видит такой же список, как у выбора программы. */
+  var hoursWrap = null, hoursBtn = null, hoursList = null;
+
+  function buildHoursCombo() {
+    if (!hoursSel || hoursWrap) return;
+
+    hoursWrap = document.createElement('div');
+    hoursWrap.className = 'rip-combo rip-hours';
+
+    hoursBtn = document.createElement('button');
+    hoursBtn.type = 'button';
+    hoursBtn.className = 'rip-hours__control is-empty';
+    hoursBtn.setAttribute('aria-haspopup', 'listbox');
+    hoursBtn.setAttribute('aria-expanded', 'false');
+    hoursBtn.innerHTML = '<span class="rip-hours__text">Сначала выберите программу</span>' +
+      '<span class="rip-field__arrow rip-hours__arrow" aria-hidden="true"></span>';
+
+    hoursList = document.createElement('div');
+    hoursList.className = 'rip-combo__list';
+    hoursList.setAttribute('role', 'listbox');
+
+    hoursWrap.appendChild(hoursBtn);
+    hoursWrap.appendChild(hoursList);
+    hoursSel.parentNode.insertBefore(hoursWrap, hoursSel);
+    hoursWrap.appendChild(hoursSel);
+    hoursSel.classList.add('rip-hours__native');
+
+    hoursBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (hoursBtn.disabled) return;
+      if (hoursWrap.classList.contains('is-open')) closeHours();
+      else openHours();
+    });
+    hoursBtn.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { closeHours(); return; }
+      if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (!hoursWrap.classList.contains('is-open')) openHours();
+      }
+    });
+    document.addEventListener('mousedown', function (e) {
+      if (hoursWrap && !hoursWrap.contains(e.target)) closeHours();
+    });
+  }
+
+  function openHours() {
+    if (!hoursWrap) return;
+    renderHours();
+    hoursWrap.classList.add('is-open');
+    hoursBtn.setAttribute('aria-expanded', 'true');
+    var r = hoursBtn.getBoundingClientRect();
+    var below = window.innerHeight - r.bottom;
+    var up = below < 220 && r.top > below;
+    hoursWrap.classList.toggle('rip-combo_up', up);
+    hoursList.style.maxHeight = Math.max(120, Math.min(260, (up ? r.top : below) - 24)) + 'px';
+  }
+
+  function closeHours() {
+    if (!hoursWrap) return;
+    hoursWrap.classList.remove('is-open');
+    hoursBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  function renderHours() {
+    if (!hoursList || !hoursSel) return;
+    var opts = [].filter.call(hoursSel.options, function (o) { return !o.disabled; });
+    hoursList.innerHTML = opts.length
+      ? opts.map(function (o) {
+        var on = o.value === hoursSel.value;
+        return '<div class="rip-combo__opt' + (on ? ' is-active' : '') + '" role="option" data-v="' +
+          esc(o.value) + '"><span class="rip-combo__name">' + esc(o.textContent.trim()) + '</span></div>';
+      }).join('')
+      : '<div class="rip-combo__state">Сначала выберите программу</div>';
+
+    hoursList.querySelectorAll('.rip-combo__opt').forEach(function (el) {
+      el.addEventListener('mousedown', function (e) {
+        e.preventDefault();
+        hoursSel.value = el.getAttribute('data-v');
+        hoursSel.dispatchEvent(new Event('change', { bubbles: true }));
+        syncHoursUI();
+        closeHours();
+        measure();
+      });
+    });
+  }
+
+  /* текст на кнопке и её состояние */
+  function syncHoursUI() {
+    if (!hoursBtn) return;
+    var empty = !hoursSel.value;
+    var label = 'Часы обучения';
+    if (!empty) {
+      for (var i = 0; i < hoursSel.options.length; i++) {
+        if (hoursSel.options[i].value === hoursSel.value) { label = hoursSel.options[i].textContent.trim(); break; }
+      }
+    } else if (hoursSel.options.length && hoursSel.options[0].disabled) {
+      label = 'Выберите часы';
+    } else if (hoursSel.options.length) {
+      label = hoursSel.options[0].textContent.trim();
+    }
+    hoursBtn.querySelector('.rip-hours__text').textContent = label;
+    hoursBtn.classList.toggle('is-empty', empty);
+    hoursBtn.disabled = !!hoursSel.disabled;
+    hoursBtn.classList.toggle('is-disabled', !!hoursSel.disabled);
+  }
   /* ------------------------------------------------- загрузка скана --- */
   /* Файл идёт из браузера прямо в Object Storage подписью: на сервер сайта
      ничего не попадает. В заявку уезжает только ссылка — в скрытое поле
@@ -597,10 +709,12 @@ window.RIP_APP_UPLOAD = {
     }
 
     buildCombo();
+    buildHoursCombo();
     initUpload();
     /* сразу приводим часы в исходное состояние: без этого в списке остаются
        родные варианты Тильды («Выберите часы», заглушка из редактора) */
     resetHours();
+    syncHoursUI();
 
     /* поток: сразу резерв, потом живой список */
     loadFeed(function () { if (combo) render(false); });
