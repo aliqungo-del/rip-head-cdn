@@ -792,3 +792,46 @@ html.rip-editor :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel
 
 /* родное поле программы: список открывается под ним */
 :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-combo .t-input { width: 100%; }
+
+/* ============================================================
+   КУРСОР И ЗОНА ЗАГРУЗКИ
+   Кнопки Zero Block — обычные div: без этого правила курсор над ними
+   остаётся стрелкой и кнопка «не выглядит кнопкой».
+   ============================================================ */
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-next,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-submit,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-back,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-save,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-drop {
+  cursor: pointer;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-next:active,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-submit:active,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-save:active {
+  transform: translateY(1px);
+}
+
+/* зона загрузки: наведение, готово, ошибка, отправка */
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-drop {
+  transition: border-color .16s ease, background-color .16s ease;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-drop:hover {
+  border-color: #23829a !important;
+  background: #f4fbfc !important;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-drop.is-drag {
+  border-color: #23829a !important;
+  background: #eef8fa !important;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-drop.is-busy {
+  opacity: .65;
+  pointer-events: none;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-drop.is-filled {
+  border-color: #2e8b6f !important;
+  background: #f5fbf8 !important;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-drop.is-error {
+  border-color: #c8554c !important;
+  background: #fffafa !important;
+}
