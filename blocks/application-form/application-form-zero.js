@@ -1105,6 +1105,16 @@ window.RIP_APP_UPLOAD = {
       return;
     }
     viewport = block.querySelector('.rip-app__viewport');
+
+    /* Если форма в попапе, при загрузке она скрыта: высоту из редактора
+       (в ней учтены обе панели) надо снять сразу, иначе попап открывается
+       с огромным пустым хвостом внизу. Настоящая высота приедет замером,
+       как только попап покажется. */
+    var artForced = block.querySelector('.t396__artboard');
+    if (artForced && block.closest('.t-popup')) {
+      artForced.style.setProperty('height', 'auto', 'important');
+    }
+
     /* порядок в DOM у Zero Block свой (по zindex), поэтому панели берём по классам */
     var p1 = block.querySelector('.rip-app-p1');
     var p2 = block.querySelector('.rip-app-p2');
@@ -1153,6 +1163,20 @@ window.RIP_APP_UPLOAD = {
         });
         popupWatch.observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true });
       }
+
+      /* Страховка на случай, если попап открывается не классом, а display:
+         раз в 400 мс сверяем высоту артборда с высотой активной панели.
+         Это же лечит ситуацию, когда форма уже открыта, а размеры ещё не
+         посчитаны (шрифт, картинки, поворот экрана). */
+      var guard = setInterval(function () {
+        if (!viewport || !active) return;
+        if (!viewport.offsetWidth || !active.offsetHeight) return;   /* попап закрыт */
+        var want = Math.ceil(active.offsetHeight);
+        var art = block.querySelector('.t396__artboard');
+        var have = art ? Math.round(art.getBoundingClientRect().height) : 0;
+        if (Math.abs(have - want) > 2) measure();
+      }, 400);
+      window.addEventListener('pagehide', function () { clearInterval(guard); });
     }
 
     buildCombo();
