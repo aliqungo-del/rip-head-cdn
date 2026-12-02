@@ -803,7 +803,7 @@ html.rip-editor :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel
 :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-back,
 :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-save,
 :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-drop {
-  cursor: pointer;
+  cursor: pointer !important;
 }
 :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-next:active,
 :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-submit:active,
