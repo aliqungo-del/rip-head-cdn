@@ -279,14 +279,25 @@ window.RIP_APP_UPLOAD = {
 
   function fillHours(item) {
     if (!hoursSel) return;
-    hoursSel.innerHTML = '<option value="">' + (item.h.length > 1 ? 'Выберите часы' : 'Часы обучения') + '</option>' +
+    /* Подсказка-заглушка не должна быть выбираемой: disabled + hidden
+       убирают её из раскрытого списка, но оставляют текстом в поле. */
+    hoursSel.innerHTML = '<option value="" disabled hidden>' +
+        (item.h.length > 1 ? 'Выберите часы' : 'Часы обучения') + '</option>' +
       item.h.map(function (h) { return '<option value="' + esc(h.v) + '">' + esc(h.l) + '</option>'; }).join('');
+
     /* ГРАБЛИ: до выбора программы поле заблокировано. Если забыть снять
-       атрибут, список часов выглядит живым, но не открывается — клик
-       просто ничего не делает. */
+       атрибут, список часов выглядит живым, но не открывается. */
     hoursSel.disabled = false;
     hoursSel.removeAttribute('disabled');
-    if (item.h.length === 1) hoursSel.value = item.h[0].v;
+    hoursSel.classList.remove('is-empty');
+
+    if (item.h.length === 1) {
+      hoursSel.value = item.h[0].v;
+      hoursSel.classList.remove('is-empty');
+    } else {
+      hoursSel.value = '';
+      hoursSel.classList.add('is-empty');
+    }
     hoursSel.dispatchEvent(new Event('change', { bubbles: true }));
     measure();
   }
@@ -294,9 +305,10 @@ window.RIP_APP_UPLOAD = {
   /* программа стёрта — часы снова нечего предлагать */
   function resetHours() {
     if (!hoursSel) return;
-    hoursSel.innerHTML = '<option value="">Сначала выберите программу</option>';
+    hoursSel.innerHTML = '<option value="" selected>Сначала выберите программу</option>';
     hoursSel.disabled = true;
     hoursSel.setAttribute('disabled', 'disabled');
+    hoursSel.classList.add('is-empty');
     measure();
   }
 
