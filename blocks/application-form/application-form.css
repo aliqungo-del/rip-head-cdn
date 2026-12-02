@@ -890,3 +890,39 @@ html.rip-editor :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel
 :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-combo__opt:hover {
   padding-left: 16px;
 }
+
+/* ============================================================
+   ПОЛЕ «ВРЕМЯ ОБУЧЕНИЯ» (родной select Тильды)
+   Стили у него есть, но Тильда держит opacity: .7, пока поле
+   заблокировано, — визуально это читается как «поле без стилей».
+   Даём три состояния: заблокировано, пустое, заполненное.
+   ============================================================ */
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) select.t-select {
+  transition: opacity .18s ease, border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+  color: #142c33;
+  cursor: pointer;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) select.t-select:not([disabled]) {
+  opacity: 1 !important;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) select.t-select[disabled] {
+  opacity: .62;
+  cursor: not-allowed;
+  background-color: #f7fafb;
+}
+/* пустое (подсказка) — приглушённый текст, как плейсхолдер в input */
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) select.t-select.is-empty {
+  color: #9aaeb4;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) select.t-select:not([disabled]):hover {
+  border-color: #c2d6db !important;
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) select.t-select:focus {
+  border-color: #23829a !important;
+  box-shadow: 0 0 0 4px rgba(35, 130, 154, .13) !important;
+  outline: 0 !important;
+}
+/* стрелка у выпадающего списка Тильды — под наш цвет */
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .t-select__wrapper:after {
+  border-color: #8ea7ae !important;
+}
