@@ -775,7 +775,7 @@ html.rip-editor :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel
    Поля рисует Тильда, поэтому здесь только то, чего она не знает:
    состояние ошибки и скрытая её кнопка отправки (у нас своя).
    ============================================================ */
-:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .t-form__submit { display: none !important; }
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .tn-form__submit { display: none !important; }
 
 :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .t-input-group.is-error .t-input,
 :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .t-input-group.is-error .t-select {
