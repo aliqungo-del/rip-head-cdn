@@ -696,7 +696,8 @@ window.RIP_APP_UPLOAD = {
     /* заголовок шага «4 · Документ об образовании» лежит отдельным текстом */
     [].forEach.call(document.querySelectorAll('.rip-app__viewport .tn-atom, .rip-app__viewport .t-text'), function (el) {
       var t = (el.textContent || '').trim();
-      if (/^4\s*[·.]/.test(t) && el.style.display !== 'none') {
+      if ((/^4\s*[·.]/.test(t) || /^Для заключения/i.test(t) || /^Нажимая кнопку/i.test(t)) &&
+          el.style.display !== 'none') {
         el.setAttribute('data-rip-sent-hidden', '1');
         el.style.setProperty('display', 'none', 'important');
         sentState.hidden.push(el);
@@ -751,17 +752,26 @@ window.RIP_APP_UPLOAD = {
       document.addEventListener(name, function () { showSuccess(); });
     });
 
+    var wasShown = null;
     var timer = setInterval(function () {
       if (!document.body) return;
 
-      /* Попап открыли заново после отправки — значит человек хочет подать
-         ещё одну заявку: возвращаем форму, а не показываем пустое окно. */
-      if (sentState.active && document.querySelector('.t-popup_show')) {
-        resetAfterSend();
-        clearTildaSuccess();
+      var popupShown = !!document.querySelector('.t-popup_show');
+
+      /* Сбрасываем только на переходе «попап был закрыт → открылся»:
+         сразу после успеха попап ещё открыт, и если считать это повторным
+         открытием, элементы прятались и тут же возвращались — мигание. */
+      if (sentState.active) {
+        if (wasShown === false && popupShown) {
+          wasShown = true;
+          resetAfterSend();
+          clearTildaSuccess();
+          return;
+        }
+        wasShown = popupShown;
         return;
       }
-      if (sentState.active) return;
+      wasShown = popupShown;
       var boxes = document.querySelectorAll('.js-successbox, .t-form__successbox');
       for (var i = 0; i < boxes.length; i++) {
         var b = boxes[i];
