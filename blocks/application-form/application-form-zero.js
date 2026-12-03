@@ -670,7 +670,12 @@ window.RIP_APP_UPLOAD = {
     '<path d="M20 6L9 17l-5-5" fill="none" stroke="#ffffff" stroke-width="2.4" ' +
     'stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-  var sentState = { active: false, timer: null, card: null, backdrop: null };
+  var sentState = { active: false, timer: null, hidden: [] };
+
+  /* После успешной отправки Тильда показывает своё сообщение — оставляем его.
+     Но под ним остаются шаг «документ об образовании», поле загрузки и две
+     кнопки, из-за чего окно выглядит недоделанным. Прячем их. */
+  var SENT_HIDE_SELECTORS = ['.rip-app-drop', '.rip-app-next', '.rip-app-submit'];
 
   function showSuccess() {
     sentState.active = true;
@@ -678,80 +683,25 @@ window.RIP_APP_UPLOAD = {
     startSentGuard();
   }
 
-  function buildSentCard() {
-    var card = document.createElement('div');
-    card.className = 'rip-app-sent rip-app-sent--portal';
-    card.setAttribute('role', 'status');
-    card.innerHTML =
-      '<button type="button" class="rip-app-sent__close" aria-label="Закрыть">' +
-      '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">' +
-      '<path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" ' +
-      'stroke-width="2" stroke-linecap="round"/></svg></button>' +
-      '<div class="rip-app-sent__icon">' + SENT_CHECK + '</div>' +
-      '<div class="rip-app-sent__title">Заявка отправлена</div>' +
-      '<div class="rip-app-sent__text">Мы получили вашу заявку и свяжемся ' +
-      'в течение рабочего дня. Документы и согласие уже у нас.</div>';
-    card.querySelector('.rip-app-sent__close').addEventListener('click', function () {
-      resetAfterSend();
-      clearTildaSuccess();
-    });
-    return card;
-  }
-
-  /* Тильда помнит, что форма отправлена, и при следующем открытии попапа
-     показывает вместо формы свою плашку — получалось пустое окно.
-     Стираем её текст и прячем: следующая настоящая отправка снова её
-     покажет, и наш экран сработает. */
-  function clearTildaSuccess() {
-    [].forEach.call(document.querySelectorAll('.js-successbox, .t-form__successbox'), function (b) {
-      b.textContent = '';
-      b.style.setProperty('display', 'none', 'important');
-    });
-  }
-
-  /* Экран «отправлено» живёт отдельно от блока, прямо в body.
-
-     ГРАБЛИ: после успешной отправки Тильда пересобирает Zero Block — всё,
-     что мы добавляли внутрь, уничтожалось вместе с ним, и модалка оставалась
-     пустой. Поэтому карточку кладём в body: перерисовка блока ей не страшна. */
   function applySent() {
     if (!sentState.active) return;
 
-    if (!sentState.backdrop) {
-      var bd = document.createElement('div');
-      bd.className = 'rip-app-sent-backdrop';
-      sentState.backdrop = bd;
-    }
-    if (!sentState.backdrop.isConnected) document.body.appendChild(sentState.backdrop);
-
-    if (!sentState.card) sentState.card = buildSentCard();
-    if (!sentState.card.isConnected) document.body.appendChild(sentState.card);
-
-    /* Попап с формой закрываем: иначе он висит поверх и перекрывает наш
-       экран — человек видел пустое окно заявки, а карточка была под ним. */
-    closeFormPopup();
-
-    /* Прячем форму и плашку Тильды. Класс вешаем и на блок, и на <html>:
-       блок Тильда может пересоздать, а html остаётся — на него и опирается
-       CSS, поэтому зелёное сообщение не вернётся. */
     document.documentElement.classList.add('rip-app-is-sent');
     var vpNow = document.querySelector('.rip-app__viewport');
     if (vpNow) {
       var bNow = vpNow.closest('.t-rec');
       if (bNow) bNow.classList.add('is-sent');
     }
-  }
 
-  /* Закрывает попап Тильды, в котором живёт форма. */
-  function closeFormPopup() {
-    if (!block) return;
-    var popup = block.closest('.t-popup');
-    if (!popup) return;
-    popup.classList.remove('t-popup_show', 't-popup_show-anim');
-    popup.style.setProperty('display', 'none', 'important');
-    popup.setAttribute('aria-hidden', 'true');
-    document.body.style.removeProperty('overflow');
-    document.body.classList.remove('t-body_scroll-off');
+    /* заголовок шага «4 · Документ об образовании» лежит отдельным текстом */
+    [].forEach.call(document.querySelectorAll('.rip-app__viewport .tn-atom, .rip-app__viewport .t-text'), function (el) {
+      var t = (el.textContent || '').trim();
+      if (/^4\s*[·.]/.test(t) && el.style.display !== 'none') {
+        el.setAttribute('data-rip-sent-hidden', '1');
+        el.style.setProperty('display', 'none', 'important');
+        sentState.hidden.push(el);
+      }
+    });
   }
 
   function startSentGuard() {
@@ -769,15 +719,16 @@ window.RIP_APP_UPLOAD = {
   function resetAfterSend() {
     sentState.active = false;
     if (sentState.timer) { clearInterval(sentState.timer); sentState.timer = null; }
-    if (sentState.card && sentState.card.parentNode) sentState.card.parentNode.removeChild(sentState.card);
-    if (sentState.backdrop && sentState.backdrop.parentNode) sentState.backdrop.parentNode.removeChild(sentState.backdrop);
     document.documentElement.classList.remove('rip-app-is-sent');
-    /* Снимаем класс со всех узлов: после перерисовки Тильда создаёт новый
-       блок, и на старом (или на новом) класс может остаться — тогда форма
-       при следующем открытии попапа была невидимой. */
     [].forEach.call(document.querySelectorAll('.is-sent, .rip-app-sent-on'), function (el) {
       el.classList.remove('is-sent', 'rip-app-sent-on');
     });
+    /* возвращаем спрятанный заголовок шага */
+    [].forEach.call(document.querySelectorAll('[data-rip-sent-hidden]'), function (el) {
+      el.style.removeProperty('display');
+      el.removeAttribute('data-rip-sent-hidden');
+    });
+    sentState.hidden = [];
     if (formA) {
       formA.reset();
       [].forEach.call(formA.querySelectorAll('input[type="hidden"]'), function (el) { el.value = ''; });
