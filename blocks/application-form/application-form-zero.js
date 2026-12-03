@@ -710,7 +710,15 @@ window.RIP_APP_UPLOAD = {
     if (!sentState.card) sentState.card = buildSentCard();
     if (!sentState.card.isConnected) document.body.appendChild(sentState.card);
 
+    /* Прячем форму и плашку Тильды. Класс вешаем и на блок, и на <html>:
+       блок Тильда может пересоздать, а html остаётся — на него и опирается
+       CSS, поэтому зелёное сообщение не вернётся. */
     document.documentElement.classList.add('rip-app-is-sent');
+    var vpNow = document.querySelector('.rip-app__viewport');
+    if (vpNow) {
+      var bNow = vpNow.closest('.t-rec');
+      if (bNow) bNow.classList.add('is-sent');
+    }
   }
 
   function startSentGuard() {
