@@ -661,6 +661,20 @@ window.RIP_APP_UPLOAD = {
     });
   }
 
+  /* ------------------------------------------------------ ссылка #close ---
+     В Zero Block у крестиков стоит ссылка #close — так делает сама Тильда.
+     Её обработчик срабатывает не всегда (например, если попап открыт не
+     родной кнопкой), поэтому дублируем закрытие в одну строку. */
+  document.addEventListener('click', function (e) {
+    var link = e.target && e.target.closest ? e.target.closest('a[href="#close"]') : null;
+    if (!link) return;
+    var popup = link.closest('.t-popup');
+    if (!popup) return;
+    popup.classList.remove('t-popup_show');
+    popup.style.setProperty('display', 'none', 'important');
+    document.body.style.removeProperty('overflow');
+    document.body.classList.remove('t-body_scroll-off');
+  });
   /* ------------------------------------------------ экран «отправлено» ---
      Тильда после отправки показывает свою зелёную плашку, а под ней
      остаются загрузка файла и кнопка — выглядит как поломка. Прячем её
