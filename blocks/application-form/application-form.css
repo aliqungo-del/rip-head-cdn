@@ -1149,3 +1149,85 @@ html.rip-editor :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel
 @media (prefers-reduced-motion: reduce) {
   :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) form.rip-app-shake { animation: none; }
 }
+
+/* ============================================================
+   ЭКРАН «ЗАЯВКА ОТПРАВЛЕНА»
+   Вместо зелёной плашки Тильды: своя карточка, а форма и кнопки скрыты.
+   ============================================================ */
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .is-sent .rip-app__panel,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .is-sent .js-successbox,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .is-sent .rip-app-drop {
+  display: none !important;
+}
+
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-sent {
+  position: relative;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 56px 28px;
+  background: #ffffff;
+  border-radius: 20px;
+  animation: rip-app-sent-in .45s cubic-bezier(.2, .8, .3, 1) both;
+}
+
+@keyframes rip-app-sent-in {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+  to   { opacity: 1; transform: none; }
+}
+
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-sent__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #2a8fa8 0%, #23829a 55%, #17667c 100%);
+  box-shadow: 0 12px 26px -10px rgba(35, 130, 154, .65);
+}
+
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-sent__title {
+  font-family: var(--t-headline-font, Arial), sans-serif;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #14505f;
+}
+
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-sent__text {
+  font-family: var(--t-text-font, Arial), sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #5b7680;
+  max-width: 420px;
+}
+
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-sent__again {
+  margin-top: 6px;
+  padding: 13px 26px;
+  font-family: var(--t-text-font, Arial), sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  color: #14505f;
+  background: #ffffff;
+  border: 2px solid #23829a;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background-color .18s ease, color .18s ease;
+}
+
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-sent__again:hover {
+  background: #23829a;
+  color: #ffffff;
+}
+
+@media (max-width: 640px) {
+  :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-sent { padding: 40px 20px; }
+  :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-sent__title { font-size: 22px; }
+}
