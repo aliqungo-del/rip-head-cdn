@@ -1258,7 +1258,7 @@ html.rip-editor :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel
 .rip-app-sent-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 99998;
+  z-index: 2147482000;
   background: rgba(9, 38, 46, .45);
   backdrop-filter: blur(2px);
   animation: rip-app-fade-in .3s ease both;
@@ -1274,7 +1274,7 @@ html.rip-editor :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  z-index: 99999;
+  z-index: 2147483000;
   width: min(520px, 92vw);
   max-height: 86vh;
   overflow: auto;
