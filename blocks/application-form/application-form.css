@@ -1154,9 +1154,9 @@ html.rip-editor :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel
    ЭКРАН «ЗАЯВКА ОТПРАВЛЕНА»
    Вместо зелёной плашки Тильды: своя карточка, а форма и кнопки скрыты.
    ============================================================ */
-:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .is-sent .rip-app__panel,
-:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .is-sent .js-successbox,
-:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .is-sent .rip-app-drop {
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901).is-sent .rip-app__panel,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901).is-sent .js-successbox,
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901).is-sent .rip-app-drop {
   display: none !important;
 }
 
