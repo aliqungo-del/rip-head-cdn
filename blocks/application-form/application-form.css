@@ -1384,3 +1384,18 @@ html.rip-app-is-sent .rip-app-drop {
   color: #14505f;
   background: #eef4f6;
 }
+
+/* ============================================================
+   ПОСЛЕ ОТПРАВКИ: остаётся родное сообщение Тильды, а лишнее скрыто.
+   ============================================================ */
+html.rip-app-is-sent .rip-app-drop,
+html.rip-app-is-sent .rip-app-next,
+html.rip-app-is-sent .rip-app-submit {
+  display: none !important;
+}
+
+/* на всякий случай: своя карточка успеха больше не используется */
+html.rip-app-is-sent .rip-app-sent,
+html.rip-app-is-sent .rip-app-sent-backdrop {
+  display: none !important;
+}
