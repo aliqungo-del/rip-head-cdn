@@ -683,13 +683,30 @@ window.RIP_APP_UPLOAD = {
     card.className = 'rip-app-sent rip-app-sent--portal';
     card.setAttribute('role', 'status');
     card.innerHTML =
+      '<button type="button" class="rip-app-sent__close" aria-label="Закрыть">' +
+      '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">' +
+      '<path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" ' +
+      'stroke-width="2" stroke-linecap="round"/></svg></button>' +
       '<div class="rip-app-sent__icon">' + SENT_CHECK + '</div>' +
       '<div class="rip-app-sent__title">Заявка отправлена</div>' +
       '<div class="rip-app-sent__text">Мы получили вашу заявку и свяжемся ' +
-      'в течение рабочего дня. Документы и согласие уже у нас.</div>' +
-      '<button type="button" class="rip-app-sent__again">Отправить ещё одну заявку</button>';
-    card.querySelector('.rip-app-sent__again').addEventListener('click', resetAfterSend);
+      'в течение рабочего дня. Документы и согласие уже у нас.</div>';
+    card.querySelector('.rip-app-sent__close').addEventListener('click', function () {
+      resetAfterSend();
+      clearTildaSuccess();
+    });
     return card;
+  }
+
+  /* Тильда помнит, что форма отправлена, и при следующем открытии попапа
+     показывает вместо формы свою плашку — получалось пустое окно.
+     Стираем её текст и прячем: следующая настоящая отправка снова её
+     покажет, и наш экран сработает. */
+  function clearTildaSuccess() {
+    [].forEach.call(document.querySelectorAll('.js-successbox, .t-form__successbox'), function (b) {
+      b.textContent = '';
+      b.style.setProperty('display', 'none', 'important');
+    });
   }
 
   /* Экран «отправлено» живёт отдельно от блока, прямо в body.
@@ -778,8 +795,16 @@ window.RIP_APP_UPLOAD = {
     });
 
     var timer = setInterval(function () {
-      if (sentState.active) return;
       if (!document.body) return;
+
+      /* Попап открыли заново после отправки — значит человек хочет подать
+         ещё одну заявку: возвращаем форму, а не показываем пустое окно. */
+      if (sentState.active && document.querySelector('.t-popup_show')) {
+        resetAfterSend();
+        clearTildaSuccess();
+        return;
+      }
+      if (sentState.active) return;
       var boxes = document.querySelectorAll('.js-successbox, .t-form__successbox');
       for (var i = 0; i < boxes.length; i++) {
         var b = boxes[i];
