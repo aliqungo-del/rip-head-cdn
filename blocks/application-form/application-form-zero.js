@@ -661,6 +661,36 @@ window.RIP_APP_UPLOAD = {
     });
   }
 
+  /* --------------------------------------------------- крестик закрытия ---
+     Элементы .rip-app-close нарисованы в Zero Block (по одному в каждой
+     панели). Коду остаётся закрыть попап и привести форму в исходный вид. */
+  function closeFromCross() {
+    var popup = block && block.closest('.t-popup');
+    if (popup) {
+      popup.classList.remove('t-popup_show');
+      popup.style.setProperty('display', 'none', 'important');
+      popup.setAttribute('aria-hidden', 'true');
+      document.body.style.removeProperty('overflow');
+      document.body.classList.remove('t-body_scroll-off');
+    }
+    if (sentState.active) resetAfterSend();
+    else { show(0); }
+  }
+
+  function initCloseButtons() {
+    if (!block) return;
+    [].forEach.call(block.querySelectorAll('.rip-app-close'), function (el) {
+      if (el.getAttribute('data-rip-close-ready')) return;
+      el.setAttribute('data-rip-close-ready', '1');
+      el.setAttribute('role', 'button');
+      el.setAttribute('tabindex', '0');
+      el.setAttribute('aria-label', 'Закрыть');
+      el.addEventListener('click', function (e) { e.preventDefault(); closeFromCross(); });
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); closeFromCross(); }
+      });
+    });
+  }
   /* ------------------------------------------------ экран «отправлено» ---
      Тильда после отправки показывает свою зелёную плашку, а под ней
      остаются загрузка файла и кнопка — выглядит как поломка. Прячем её
@@ -1409,6 +1439,7 @@ window.RIP_APP_UPLOAD = {
     formB = panels[1] && panels[1].querySelector('form');
     fixDateNames();
     watchSuccess();
+    initCloseButtons();
     progInput = formA && formA.querySelector('[name="program"]');
     hoursSel = formA && formA.querySelector('[name="hours"]');
 
