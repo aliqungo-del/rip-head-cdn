@@ -666,7 +666,7 @@ window.RIP_APP_UPLOAD = {
      Её обработчик срабатывает не всегда (например, если попап открыт не
      родной кнопкой), поэтому дублируем закрытие в одну строку. */
   document.addEventListener('click', function (e) {
-    var link = e.target && e.target.closest ? e.target.closest('a[href="#close"]') : null;
+    var link = e.target && e.target.closest ? e.target.closest('a[href="#closepopup"], a[href="#close"]') : null;
     if (!link) return;
     var popup = link.closest('.t-popup');
     if (!popup) return;
