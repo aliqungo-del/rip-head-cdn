@@ -1132,3 +1132,20 @@ html.rip-editor :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel
 :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-submit.is-busy .tn-atom {
   cursor: progress;
 }
+
+/* встряска формы, когда обязательные поля заявки не заполнены:
+   без неё «Сохранить» выглядит как неработающая кнопка */
+@keyframes rip-app-shake-anim {
+  0%, 100% { transform: translateX(0); }
+  15%      { transform: translateX(-5px); }
+  30%      { transform: translateX(5px); }
+  45%      { transform: translateX(-3px); }
+  60%      { transform: translateX(3px); }
+  80%      { transform: translateX(-1px); }
+}
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) form.rip-app-shake {
+  animation: rip-app-shake-anim .45s ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) form.rip-app-shake { animation: none; }
+}
