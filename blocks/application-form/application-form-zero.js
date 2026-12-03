@@ -710,6 +710,10 @@ window.RIP_APP_UPLOAD = {
     if (!sentState.card) sentState.card = buildSentCard();
     if (!sentState.card.isConnected) document.body.appendChild(sentState.card);
 
+    /* Попап с формой закрываем: иначе он висит поверх и перекрывает наш
+       экран — человек видел пустое окно заявки, а карточка была под ним. */
+    closeFormPopup();
+
     /* Прячем форму и плашку Тильды. Класс вешаем и на блок, и на <html>:
        блок Тильда может пересоздать, а html остаётся — на него и опирается
        CSS, поэтому зелёное сообщение не вернётся. */
@@ -719,6 +723,18 @@ window.RIP_APP_UPLOAD = {
       var bNow = vpNow.closest('.t-rec');
       if (bNow) bNow.classList.add('is-sent');
     }
+  }
+
+  /* Закрывает попап Тильды, в котором живёт форма. */
+  function closeFormPopup() {
+    if (!block) return;
+    var popup = block.closest('.t-popup');
+    if (!popup) return;
+    popup.classList.remove('t-popup_show', 't-popup_show-anim');
+    popup.style.setProperty('display', 'none', 'important');
+    popup.setAttribute('aria-hidden', 'true');
+    document.body.style.removeProperty('overflow');
+    document.body.classList.remove('t-body_scroll-off');
   }
 
   function startSentGuard() {
