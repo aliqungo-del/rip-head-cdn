@@ -659,11 +659,19 @@ window.RIP_APP_UPLOAD = {
     var miss = baseMissing();
     if (miss.length) {
       miss.forEach(function (m) { markGroup(m.el, true); });
+      /* показываем, что именно мешает: фокус в первое пустое поле и
+         короткая встряска формы, иначе «Сохранить» выглядит как нерабочая */
+      if (formA) {
+        formA.classList.remove('rip-app-shake');
+        formA.getBoundingClientRect();
+        formA.classList.add('rip-app-shake');
+        setTimeout(function () { formA.classList.remove('rip-app-shake'); }, 600);
+      }
+      if (miss[0].el && miss[0].el.focus) {
+        try { miss[0].el.focus({ preventScroll: true }); } catch (e) { }
+      }
       show(0);
-      setTimeout(function () {
-        var first = formA && formA.querySelector('.t-input-group.is-error');
-        if (first) first.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      }, 450);
+      setTimeout(scrollFormIntoView, 260);
       return false;
     }
     var bad = [];
