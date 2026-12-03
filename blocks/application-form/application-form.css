@@ -1250,3 +1250,99 @@ html.rip-editor :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel
   box-shadow: 0 30px 80px -20px rgba(11, 43, 52, .45);
   border: 1px solid #e2eef1;
 }
+
+/* ============================================================
+   ЭКРАН «ЗАЯВКА ОТПРАВЛЕНА» — отдельный слой над страницей.
+   Живёт в body, поэтому перерисовка Zero Block его не затрагивает.
+   ============================================================ */
+.rip-app-sent-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99998;
+  background: rgba(9, 38, 46, .45);
+  backdrop-filter: blur(2px);
+  animation: rip-app-fade-in .3s ease both;
+}
+
+@keyframes rip-app-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.rip-app-sent--portal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 99999;
+  width: min(520px, 92vw);
+  max-height: 86vh;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  box-sizing: border-box;
+  padding: 48px 28px;
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 30px 80px -20px rgba(11, 43, 52, .5);
+  animation: rip-app-sent-in .45s cubic-bezier(.2, .8, .3, 1) both;
+}
+
+@keyframes rip-app-sent-in {
+  from { opacity: 0; transform: translate(-50%, calc(-50% + 12px)) scale(.98); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.rip-app-sent--portal .rip-app-sent__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #2a8fa8 0%, #23829a 55%, #17667c 100%);
+  box-shadow: 0 12px 26px -10px rgba(35, 130, 154, .65);
+}
+
+.rip-app-sent--portal .rip-app-sent__title {
+  font-family: var(--t-headline-font, Arial), sans-serif;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #14505f;
+}
+
+.rip-app-sent--portal .rip-app-sent__text {
+  font-family: var(--t-text-font, Arial), sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #5b7680;
+  max-width: 400px;
+}
+
+.rip-app-sent--portal .rip-app-sent__again {
+  margin-top: 6px;
+  padding: 13px 26px;
+  font-family: var(--t-text-font, Arial), sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  color: #14505f;
+  background: #ffffff;
+  border: 2px solid #23829a;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background-color .18s ease, color .18s ease;
+}
+
+.rip-app-sent--portal .rip-app-sent__again:hover {
+  background: #23829a;
+  color: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .rip-app-sent--portal { padding: 36px 20px; }
+  .rip-app-sent--portal .rip-app-sent__title { font-size: 22px; }
+}
