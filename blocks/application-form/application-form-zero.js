@@ -755,6 +755,12 @@ window.RIP_APP_UPLOAD = {
      «мертвеет»: и наблюдатель, и проверка держались за старый узел,
      поэтому наш экран не появлялся. Ищем заново на каждом шаге. */
   function watchSuccess() {
+    /* Тильда после успешной отправки кидает своё событие — ловим его
+       напрямую: иногда плашку она не рисует, а событие есть всегда. */
+    ['tildaform:after:sendsuccess', 'tilda-sendform-success'].forEach(function (name) {
+      document.addEventListener(name, function () { showSuccess(); });
+    });
+
     var timer = setInterval(function () {
       if (sentState.active) return;
       if (!document.body) return;
