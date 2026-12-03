@@ -670,22 +670,17 @@ window.RIP_APP_UPLOAD = {
     '<path d="M20 6L9 17l-5-5" fill="none" stroke="#ffffff" stroke-width="2.4" ' +
     'stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-  var sentState = { active: false, timer: null, card: null };
+  var sentState = { active: false, timer: null, card: null, backdrop: null };
 
   function showSuccess() {
-    if (!viewport) return;
-    if (!sentState.card) {
-      sentState.card = buildSentCard();
-    }
     sentState.active = true;
     applySent();
     startSentGuard();
-    scrollFormIntoView();
   }
 
   function buildSentCard() {
     var card = document.createElement('div');
-    card.className = 'rip-app-sent';
+    card.className = 'rip-app-sent rip-app-sent--portal';
     card.setAttribute('role', 'status');
     card.innerHTML =
       '<div class="rip-app-sent__icon">' + SENT_CHECK + '</div>' +
@@ -697,47 +692,25 @@ window.RIP_APP_UPLOAD = {
     return card;
   }
 
-  /* Приводит окно в состояние «отправлено».
+  /* Экран «отправлено» живёт отдельно от блока, прямо в body.
 
-     ГРАБЛИ: после успешной отправки Тильда перерисовывает Zero Block и
-     выбрасывает всё, что мы добавили руками — карточка исчезала, оставалась
-     пустая модалка. Поэтому состояние накатываем повторно, пока оно нужно. */
+     ГРАБЛИ: после успешной отправки Тильда пересобирает Zero Block — всё,
+     что мы добавляли внутрь, уничтожалось вместе с ним, и модалка оставалась
+     пустой. Поэтому карточку кладём в body: перерисовка блока ей не страшна. */
   function applySent() {
     if (!sentState.active) return;
 
-    /* Тильда после отправки пересобирает Zero Block целиком: старый узел
-       удаляется, и наши ссылки на него становятся недействительными.
-       Поэтому блок и окно каждый раз ищем заново. */
-    var vpNow = document.querySelector('.rip-app__viewport');
-    if (vpNow) {
-      viewport = vpNow;
-      var bNow = vpNow.closest('.t-rec') || vpNow.parentElement;
-      if (bNow) block = bNow;
+    if (!sentState.backdrop) {
+      var bd = document.createElement('div');
+      bd.className = 'rip-app-sent-backdrop';
+      sentState.backdrop = bd;
     }
-    if (!viewport || !block || !block.isConnected) return;
+    if (!sentState.backdrop.isConnected) document.body.appendChild(sentState.backdrop);
 
-    block.classList.add('is-sent');
+    if (!sentState.card) sentState.card = buildSentCard();
+    if (!sentState.card.isConnected) document.body.appendChild(sentState.card);
 
-    var card = sentState.card;
-    if (card && card.parentNode !== viewport) {
-      viewport.appendChild(card);
-      card.classList.remove('rip-app-sent--portal');
-    }
-
-    /* Страховка: если карточку выбросили вместе с окном, показываем её
-       поверх страницы — содержимое важнее места. */
-    if (card && (!card.isConnected || !card.offsetHeight)) {
-      if (card.parentNode !== document.body) {
-        document.body.appendChild(card);
-        card.classList.add('rip-app-sent--portal');
-      }
-    }
-
-    var h = Math.ceil(card ? card.offsetHeight : 0);
-    if (h && card && !card.classList.contains('rip-app-sent--portal')) {
-      block.style.setProperty('--rip-app-h', h + 'px');
-      viewport.style.setProperty('--rip-app-h', h + 'px');
-    }
+    document.documentElement.classList.add('rip-app-is-sent');
   }
 
   function startSentGuard() {
@@ -756,7 +729,8 @@ window.RIP_APP_UPLOAD = {
     sentState.active = false;
     if (sentState.timer) { clearInterval(sentState.timer); sentState.timer = null; }
     if (sentState.card && sentState.card.parentNode) sentState.card.parentNode.removeChild(sentState.card);
-    block.classList.remove('is-sent');
+    if (sentState.backdrop && sentState.backdrop.parentNode) sentState.backdrop.parentNode.removeChild(sentState.backdrop);
+    document.documentElement.classList.remove('rip-app-is-sent');
     if (formA) {
       formA.reset();
       [].forEach.call(formA.querySelectorAll('input[type="hidden"]'), function (el) { el.value = ''; });
@@ -766,7 +740,6 @@ window.RIP_APP_UPLOAD = {
     show(0);
     measure();
   }
-
   /* следим, когда Тильда покажет свою плашку успеха */
   function watchSuccess() {
     var box = formA && formA.querySelector('.js-successbox');
