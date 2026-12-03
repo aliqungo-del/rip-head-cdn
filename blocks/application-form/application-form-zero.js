@@ -703,6 +703,11 @@ window.RIP_APP_UPLOAD = {
         sentState.hidden.push(el);
       }
     });
+
+    /* элементы исчезли — окно должно стать ниже, иначе снизу пустота */
+    measure();
+    setTimeout(measure, 120);
+    setTimeout(measure, 400);
   }
 
   function startSentGuard() {
@@ -751,6 +756,22 @@ window.RIP_APP_UPLOAD = {
     ['tildaform:after:sendsuccess', 'tilda-sendform-success'].forEach(function (name) {
       document.addEventListener(name, function () { showSuccess(); });
     });
+
+    /* Мгновенная реакция: как только Тильда показывает плашку, прячем лишнее
+       в том же кадре. Опрос ниже остаётся страховкой. */
+    if (window.MutationObserver) {
+      new MutationObserver(function () {
+        if (sentState.active || !document.body) return;
+        var boxes = document.querySelectorAll('.js-successbox, .t-form__successbox');
+        for (var i = 0; i < boxes.length; i++) {
+          var b = boxes[i];
+          if (b.offsetParent !== null && b.offsetHeight > 0 && b.textContent.trim()) {
+            showSuccess();
+            return;
+          }
+        }
+      }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['style', 'class'], childList: true });
+    }
 
     var wasShown = null;
     var timer = setInterval(function () {
