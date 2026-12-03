@@ -772,6 +772,12 @@ window.RIP_APP_UPLOAD = {
     if (sentState.card && sentState.card.parentNode) sentState.card.parentNode.removeChild(sentState.card);
     if (sentState.backdrop && sentState.backdrop.parentNode) sentState.backdrop.parentNode.removeChild(sentState.backdrop);
     document.documentElement.classList.remove('rip-app-is-sent');
+    /* Снимаем класс со всех узлов: после перерисовки Тильда создаёт новый
+       блок, и на старом (или на новом) класс может остаться — тогда форма
+       при следующем открытии попапа была невидимой. */
+    [].forEach.call(document.querySelectorAll('.is-sent, .rip-app-sent-on'), function (el) {
+      el.classList.remove('is-sent', 'rip-app-sent-on');
+    });
     if (formA) {
       formA.reset();
       [].forEach.call(formA.querySelectorAll('input[type="hidden"]'), function (el) { el.value = ''; });
