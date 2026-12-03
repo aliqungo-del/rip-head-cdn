@@ -661,6 +661,79 @@ window.RIP_APP_UPLOAD = {
     });
   }
 
+  /* ------------------------------------------------ экран «отправлено» ---
+     Тильда после отправки показывает свою зелёную плашку, а под ней
+     остаются загрузка файла и кнопка — выглядит как поломка. Прячем её
+     плашку и показываем свою карточку, а форму убираем совсем. */
+  var SENT_CHECK =
+    '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">' +
+    '<path d="M20 6L9 17l-5-5" fill="none" stroke="#ffffff" stroke-width="2.4" ' +
+    'stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  function showSuccess() {
+    if (!viewport || viewport.querySelector('.rip-app-sent')) return;
+    var card = document.createElement('div');
+    card.className = 'rip-app-sent';
+    card.setAttribute('role', 'status');
+    card.innerHTML =
+      '<div class="rip-app-sent__icon">' + SENT_CHECK + '</div>' +
+      '<div class="rip-app-sent__title">Заявка отправлена</div>' +
+      '<div class="rip-app-sent__text">Мы получили вашу заявку и свяжемся ' +
+      'в течение рабочего дня. Документы и согласие уже у нас.</div>' +
+      '<button type="button" class="rip-app-sent__again">Отправить ещё одну заявку</button>';
+
+    block.classList.add('is-sent');
+    viewport.appendChild(card);
+
+    card.querySelector('.rip-app-sent__again').addEventListener('click', resetAfterSend);
+
+    /* высоту окна считаем по карточке: панели скрыты */
+    var h = Math.ceil(card.offsetHeight);
+    if (h) {
+      block.style.setProperty('--rip-app-h', h + 'px');
+      viewport.style.setProperty('--rip-app-h', h + 'px');
+    }
+    scrollFormIntoView();
+  }
+
+  function resetAfterSend() {
+    var card = viewport && viewport.querySelector('.rip-app-sent');
+    if (card) card.remove();
+    block.classList.remove('is-sent');
+    if (formA) {
+      formA.reset();
+      [].forEach.call(formA.querySelectorAll('input[type="hidden"]'), function (el) { el.value = ''; });
+    }
+    setNextState(false);
+    resetHours();
+    show(0);
+    measure();
+  }
+
+  /* следим, когда Тильда покажет свою плашку успеха */
+  function watchSuccess() {
+    var box = formA && formA.querySelector('.js-successbox');
+    if (!box) return;
+
+    var check = function () {
+      if (block.classList.contains('is-sent')) return true;
+      var shown = box.offsetParent !== null || getComputedStyle(box).display !== 'none';
+      if (shown && box.textContent.trim()) { showSuccess(); return true; }
+      return false;
+    };
+
+    if (window.MutationObserver) {
+      new MutationObserver(check).observe(box, {
+        attributes: true, attributeFilter: ['style', 'class'], childList: true, subtree: true
+      });
+    }
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries += 1;
+      if (check() || tries > 3000) clearInterval(timer);
+    }, 400);
+  }
+
   function baseMissing() {
     var miss = [];
     [['lastname', 'Укажите фамилию'], ['firstname', 'Укажите имя'], ['middlename', 'Укажите отчество']]
@@ -1266,6 +1339,7 @@ window.RIP_APP_UPLOAD = {
     }
     formB = panels[1] && panels[1].querySelector('form');
     fixDateNames();
+    watchSuccess();
     progInput = formA && formA.querySelector('[name="program"]');
     hoursSel = formA && formA.querySelector('[name="hours"]');
 
