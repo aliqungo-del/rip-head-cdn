@@ -1395,3 +1395,14 @@ html.rip-app-is-sent .rip-app__panel form > *:not(.js-successbox):not(.t-form__s
 html.rip-app-is-sent .rip-app__panel > .t396__elem-flex > *:not(form) {
   display: none !important;
 }
+
+/* Крестики закрытия — элементы Zero Block со ссылкой #close.
+   Держим их в правом верхнем углу панели. */
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel .rip-app-close {
+  position: absolute !important;
+  top: 14px !important;
+  right: 16px !important;
+  left: auto !important;
+  z-index: 80 !important;
+  cursor: pointer;
+}
