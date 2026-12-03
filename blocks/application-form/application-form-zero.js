@@ -704,16 +704,37 @@ window.RIP_APP_UPLOAD = {
      пустая модалка. Поэтому состояние накатываем повторно, пока оно нужно. */
   function applySent() {
     if (!sentState.active) return;
-    /* после перерисовки блок мог пересоздать окно — берём актуальное */
-    var live = block && block.querySelector('.rip-app__viewport');
-    if (live) viewport = live;
-    if (!viewport) return;
-    block.classList.add('is-sent');
-    if (sentState.card && sentState.card.parentNode !== viewport) {
-      viewport.appendChild(sentState.card);
+
+    /* Тильда после отправки пересобирает Zero Block целиком: старый узел
+       удаляется, и наши ссылки на него становятся недействительными.
+       Поэтому блок и окно каждый раз ищем заново. */
+    var vpNow = document.querySelector('.rip-app__viewport');
+    if (vpNow) {
+      viewport = vpNow;
+      var bNow = vpNow.closest('.t-rec') || vpNow.parentElement;
+      if (bNow) block = bNow;
     }
-    var h = Math.ceil(sentState.card ? sentState.card.offsetHeight : 0);
-    if (h) {
+    if (!viewport || !block || !block.isConnected) return;
+
+    block.classList.add('is-sent');
+
+    var card = sentState.card;
+    if (card && card.parentNode !== viewport) {
+      viewport.appendChild(card);
+      card.classList.remove('rip-app-sent--portal');
+    }
+
+    /* Страховка: если карточку выбросили вместе с окном, показываем её
+       поверх страницы — содержимое важнее места. */
+    if (card && (!card.isConnected || !card.offsetHeight)) {
+      if (card.parentNode !== document.body) {
+        document.body.appendChild(card);
+        card.classList.add('rip-app-sent--portal');
+      }
+    }
+
+    var h = Math.ceil(card ? card.offsetHeight : 0);
+    if (h && card && !card.classList.contains('rip-app-sent--portal')) {
       block.style.setProperty('--rip-app-h', h + 'px');
       viewport.style.setProperty('--rip-app-h', h + 'px');
     }
