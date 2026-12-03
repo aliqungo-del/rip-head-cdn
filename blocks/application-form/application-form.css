@@ -1395,3 +1395,41 @@ html.rip-app-is-sent .rip-app__panel form > *:not(.js-successbox):not(.t-form__s
 html.rip-app-is-sent .rip-app__panel > .t396__elem-flex > *:not(form) {
   display: none !important;
 }
+
+/* ============================================================
+   КРЕСТИКИ ЗАКРЫТИЯ (элементы Zero Block с классом .rip-app-close)
+   Ставим их в правый верхний угол панели независимо от типа вёрстки.
+   ============================================================ */
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel .rip-app-close {
+  position: absolute !important;
+  top: 14px !important;
+  right: 16px !important;
+  left: auto !important;
+  width: 40px !important;
+  height: 40px !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  z-index: 80 !important;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: background-color .18s ease, opacity .18s ease;
+  opacity: .75;
+}
+
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel .rip-app-close:hover {
+  opacity: 1;
+  background-color: #eef4f6;
+}
+
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel .rip-app-close:focus-visible {
+  outline: 2px solid #23829a;
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel .rip-app-close {
+    top: 10px !important;
+    right: 10px !important;
+  }
+}
