@@ -670,8 +670,20 @@ window.RIP_APP_UPLOAD = {
     '<path d="M20 6L9 17l-5-5" fill="none" stroke="#ffffff" stroke-width="2.4" ' +
     'stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
+  var sentState = { active: false, timer: null, card: null };
+
   function showSuccess() {
-    if (!viewport || viewport.querySelector('.rip-app-sent')) return;
+    if (!viewport) return;
+    if (!sentState.card) {
+      sentState.card = buildSentCard();
+    }
+    sentState.active = true;
+    applySent();
+    startSentGuard();
+    scrollFormIntoView();
+  }
+
+  function buildSentCard() {
     var card = document.createElement('div');
     card.className = 'rip-app-sent';
     card.setAttribute('role', 'status');
@@ -681,24 +693,48 @@ window.RIP_APP_UPLOAD = {
       '<div class="rip-app-sent__text">Мы получили вашу заявку и свяжемся ' +
       'в течение рабочего дня. Документы и согласие уже у нас.</div>' +
       '<button type="button" class="rip-app-sent__again">Отправить ещё одну заявку</button>';
-
-    block.classList.add('is-sent');
-    viewport.appendChild(card);
-
     card.querySelector('.rip-app-sent__again').addEventListener('click', resetAfterSend);
+    return card;
+  }
 
-    /* высоту окна считаем по карточке: панели скрыты */
-    var h = Math.ceil(card.offsetHeight);
+  /* Приводит окно в состояние «отправлено».
+
+     ГРАБЛИ: после успешной отправки Тильда перерисовывает Zero Block и
+     выбрасывает всё, что мы добавили руками — карточка исчезала, оставалась
+     пустая модалка. Поэтому состояние накатываем повторно, пока оно нужно. */
+  function applySent() {
+    if (!sentState.active) return;
+    /* после перерисовки блок мог пересоздать окно — берём актуальное */
+    var live = block && block.querySelector('.rip-app__viewport');
+    if (live) viewport = live;
+    if (!viewport) return;
+    block.classList.add('is-sent');
+    if (sentState.card && sentState.card.parentNode !== viewport) {
+      viewport.appendChild(sentState.card);
+    }
+    var h = Math.ceil(sentState.card ? sentState.card.offsetHeight : 0);
     if (h) {
       block.style.setProperty('--rip-app-h', h + 'px');
       viewport.style.setProperty('--rip-app-h', h + 'px');
     }
-    scrollFormIntoView();
+  }
+
+  function startSentGuard() {
+    if (sentState.timer) return;
+    sentState.timer = setInterval(function () {
+      if (!sentState.active) {
+        clearInterval(sentState.timer);
+        sentState.timer = null;
+        return;
+      }
+      applySent();
+    }, 350);
   }
 
   function resetAfterSend() {
-    var card = viewport && viewport.querySelector('.rip-app-sent');
-    if (card) card.remove();
+    sentState.active = false;
+    if (sentState.timer) { clearInterval(sentState.timer); sentState.timer = null; }
+    if (sentState.card && sentState.card.parentNode) sentState.card.parentNode.removeChild(sentState.card);
     block.classList.remove('is-sent');
     if (formA) {
       formA.reset();
