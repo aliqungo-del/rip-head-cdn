@@ -625,6 +625,18 @@ window.RIP_APP_UPLOAD = {
 
   /* Базовая часть заявки: без неё согласие бессмысленно — в документе
      не будет ни ФИО, ни программы. Возвращает список незаполненного. */
+  /* Есть ли у выбранной программы варианты часов вообще. У части программ
+     вариант один — он подставляется сам, а бывает и пустой список: тогда
+     требовать часы нельзя, иначе «Сохранить» не срабатывает. */
+  function hoursAvailable() {
+    if (!hoursSel) return false;
+    var opts = hoursSel.querySelectorAll('option');
+    for (var i = 0; i < opts.length; i++) {
+      if (!opts[i].disabled && String(opts[i].value || '').trim()) return true;
+    }
+    return false;
+  }
+
   function baseMissing() {
     var miss = [];
     [['lastname', 'Укажите фамилию'], ['firstname', 'Укажите имя'], ['middlename', 'Укажите отчество']]
@@ -637,7 +649,7 @@ window.RIP_APP_UPLOAD = {
     if (!progInput || !String(progInput.value || '').trim()) {
       miss.push({ el: progInput, msg: 'Выберите программу из списка' });
     }
-    if (!hoursSel || !String(hoursSel.value || '').trim()) {
+    if (hoursAvailable() && !String(hoursSel.value || '').trim()) {
       miss.push({ el: hoursSel, msg: 'Выберите время обучения' });
     }
     return miss;
