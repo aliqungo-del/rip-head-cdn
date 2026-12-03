@@ -391,6 +391,24 @@ window.RIP_APP_UPLOAD = {
     });
   }
 
+  /* ------------------------------------------------- прокрутка к форме ---
+     При переходе между панелями человека уводит вниз: согласие длинное,
+     и верх формы остаётся за экраном. Поднимаем к началу окна: в попапе
+     прокручиваем сам попап, на обычной странице — страницу. */
+  function scrollFormIntoView() {
+    if (!block) return;
+    var popup = block.closest('.t-popup');
+    if (popup && popup.classList.contains('t-popup_show')) {
+      if (popup.scrollTo) popup.scrollTo({ top: 0, behavior: 'smooth' });
+      else popup.scrollTop = 0;
+      return;
+    }
+    var top = block.getBoundingClientRect().top + (window.pageYOffset || 0) - 16;
+    if (top < 0) top = 0;
+    if (window.scrollTo) window.scrollTo({ top: top, behavior: 'smooth' });
+    else window.scrollTo(0, top);
+  }
+
   function measure() {
     if (!active) return;
     fixPopupLayout();
@@ -416,6 +434,11 @@ window.RIP_APP_UPLOAD = {
 
     active = next;
     measure();
+
+    /* сразу после смены панели возвращаем человека к началу формы,
+       иначе он оказывается в середине длинного согласия */
+    scrollFormIntoView();
+    setTimeout(scrollFormIntoView, 260);
 
     requestAnimationFrame(function () {
       panels.forEach(function (p) { p.getBoundingClientRect(); });
@@ -608,8 +631,15 @@ window.RIP_APP_UPLOAD = {
       .forEach(function (pair) {
         if (!val(formA, pair[0])) miss.push({ el: formA.querySelector('[name="' + pair[0] + '"]'), msg: pair[1] });
       });
-    if (!picked) miss.push({ el: progInput, msg: 'Выберите программу из списка' });
-    if (!hoursSel || !hoursSel.value) miss.push({ el: hoursSel, msg: 'Выберите время обучения' });
+    /* Смотрим на то, что видит человек, а не на внутренние флаги:
+       программу могли вписать руками, а не выбрать из списка — раньше
+       из-за этого «Сохранить» молча не срабатывала. */
+    if (!progInput || !String(progInput.value || '').trim()) {
+      miss.push({ el: progInput, msg: 'Выберите программу из списка' });
+    }
+    if (!hoursSel || !String(hoursSel.value || '').trim()) {
+      miss.push({ el: hoursSel, msg: 'Выберите время обучения' });
+    }
     return miss;
   }
   function saveConsent() {
