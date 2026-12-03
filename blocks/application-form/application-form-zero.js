@@ -748,28 +748,24 @@ window.RIP_APP_UPLOAD = {
     show(0);
     measure();
   }
-  /* следим, когда Тильда покажет свою плашку успеха */
+  /* следим, когда Тильда покажет свою плашку успеха.
+
+     ВАЖНО: ссылку на плашку хранить нельзя — после отправки Тильда
+     пересобирает форму, элемент подменяется, и сохранённая ссылка
+     «мертвеет»: и наблюдатель, и проверка держались за старый узел,
+     поэтому наш экран не появлялся. Ищем заново на каждом шаге. */
   function watchSuccess() {
-    var box = formA && formA.querySelector('.js-successbox');
-    if (!box) return;
-
-    var check = function () {
-      if (block.classList.contains('is-sent')) return true;
-      var shown = box.offsetParent !== null || getComputedStyle(box).display !== 'none';
-      if (shown && box.textContent.trim()) { showSuccess(); return true; }
-      return false;
-    };
-
-    if (window.MutationObserver) {
-      new MutationObserver(check).observe(box, {
-        attributes: true, attributeFilter: ['style', 'class'], childList: true, subtree: true
-      });
-    }
-    var tries = 0;
     var timer = setInterval(function () {
-      tries += 1;
-      if (check() || tries > 3000) clearInterval(timer);
-    }, 400);
+      if (sentState.active) return;
+      if (!document.body) return;
+      var boxes = document.querySelectorAll('.js-successbox, .t-form__successbox');
+      for (var i = 0; i < boxes.length; i++) {
+        var b = boxes[i];
+        var shown = b.offsetParent !== null && b.offsetHeight > 0;
+        if (shown && b.textContent.trim()) { showSuccess(); return; }
+      }
+    }, 300);
+    window.addEventListener('pagehide', function () { clearInterval(timer); });
   }
 
   function baseMissing() {
