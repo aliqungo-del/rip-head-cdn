@@ -637,6 +637,30 @@ window.RIP_APP_UPLOAD = {
     return false;
   }
 
+  /* --------------------------------------------------- имена полей-дат ---
+     У полей типа «дата» Тильда ставит в DOM имя, равное подписи поля
+     («Дата рождения», «Дата выдачи»), а не наш c_birth / c_pass_date.
+     Из-за этого согласие не сохранялось: код искал c_birth, не находил
+     и считал поле пустым. Приводим имена к нашим — форма согласия
+     никуда не отправляется, поэтому переименование безопасно. */
+  var DATE_ALIASES = [['c_birth', 'Дата рождения'], ['c_pass_date', 'Дата выдачи']];
+
+  function fixDateNames() {
+    if (!formB) return;
+    DATE_ALIASES.forEach(function (pair) {
+      var want = pair[0], title = pair[1];
+      if (formB.querySelector('[name="' + want + '"]')) return;
+      var el = null;
+      [].forEach.call(formB.querySelectorAll('input'), function (i) {
+        if (!el && (i.name === title || i.getAttribute('data-rip-alt') === title)) el = i;
+      });
+      if (el) {
+        el.setAttribute('data-rip-alt', title);
+        el.name = want;
+      }
+    });
+  }
+
   function baseMissing() {
     var miss = [];
     [['lastname', 'Укажите фамилию'], ['firstname', 'Укажите имя'], ['middlename', 'Укажите отчество']]
@@ -655,6 +679,7 @@ window.RIP_APP_UPLOAD = {
     return miss;
   }
   function saveConsent() {
+    fixDateNames();
     /* Сначала основная заявка: иначе согласие уйдёт без ФИО */
     var miss = baseMissing();
     if (miss.length) {
@@ -1240,6 +1265,7 @@ window.RIP_APP_UPLOAD = {
       formA.appendChild(cp);
     }
     formB = panels[1] && panels[1].querySelector('form');
+    fixDateNames();
     progInput = formA && formA.querySelector('[name="program"]');
     hoursSel = formA && formA.querySelector('[name="hours"]');
 
