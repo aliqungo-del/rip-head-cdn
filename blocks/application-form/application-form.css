@@ -1388,3 +1388,10 @@ html.rip-app-is-sent .rip-app-sent,
 html.rip-app-is-sent .rip-app-sent-backdrop {
   display: none !important;
 }
+
+/* После успеха в форме остаётся только сообщение Тильды: поля, шаги и
+   кнопки больше не нужны, а из-за них блок не подтягивался по высоте. */
+html.rip-app-is-sent .rip-app__panel form > *:not(.js-successbox):not(.t-form__successbox),
+html.rip-app-is-sent .rip-app__panel > .t396__elem-flex > *:not(form) {
+  display: none !important;
+}
