@@ -1231,3 +1231,22 @@ html.rip-editor :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel
   :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-sent { padding: 40px 20px; }
   :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-sent__title { font-size: 22px; }
 }
+
+/* Аварийное положение карточки: если Тильда пересобрала блок и выбросила
+   нашу карточку, показываем её поверх страницы — содержимое не теряется. */
+:is(.rip-app-sent, .rip-app-sent--portal) {
+  font-family: var(--t-text-font, Arial), sans-serif;
+}
+
+.rip-app-sent--portal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 100000;
+  width: min(520px, 92vw);
+  max-height: 86vh;
+  overflow: auto;
+  box-shadow: 0 30px 80px -20px rgba(11, 43, 52, .45);
+  border: 1px solid #e2eef1;
+}
