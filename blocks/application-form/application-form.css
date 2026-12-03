@@ -1360,3 +1360,27 @@ html.rip-app-is-sent .rip-app__panel,
 html.rip-app-is-sent .rip-app-drop {
   display: none !important;
 }
+
+/* крестик закрытия карточки успеха */
+.rip-app-sent--portal { position: fixed; }
+.rip-app-sent__close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: #6b8b93;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background-color .18s ease, color .18s ease;
+}
+.rip-app-sent__close:hover {
+  color: #14505f;
+  background: #eef4f6;
+}
