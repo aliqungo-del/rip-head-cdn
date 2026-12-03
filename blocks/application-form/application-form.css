@@ -1351,15 +1351,8 @@ html.rip-editor :is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app__panel
    Опирается на класс у <html>, а не на блок: Тильда блок пересоздаёт,
    и привязанные к нему правила перестают работать — из-за этого
    возвращалась старая зелёная плашка. */
-html.rip-app-is-sent .js-successbox,
-html.rip-app-is-sent .t-form__successbox {
-  display: none !important;
-}
-
-html.rip-app-is-sent .rip-app__panel,
-html.rip-app-is-sent .rip-app-drop {
-  display: none !important;
-}
+/* Плашку успеха Тильды НЕ прячем: после отправки человек видит её.
+   Скрываем только шаг с документом и кнопки — они уже не нужны. */
 
 /* крестик закрытия карточки успеха */
 .rip-app-sent--portal { position: fixed; }
