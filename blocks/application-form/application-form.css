@@ -1406,3 +1406,22 @@ html.rip-app-is-sent .rip-app__panel > .t396__elem-flex > *:not(form) {
   z-index: 80 !important;
   cursor: pointer;
 }
+
+/* Кнопка согласия, когда заявку пытаются отправить без согласия:
+   красная рамка и текст, чтобы было видно, чего не хватает. */
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-next.is-attention {
+  animation: none;
+}
+
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-next.is-attention .tn-atom {
+  border-color: #d64545 !important;
+  color: #c02f2f !important;
+  background-color: #fdf1f1 !important;
+  box-shadow: 0 10px 22px -10px rgba(214, 69, 69, .55) !important;
+}
+
+:is(.t-rec.uc-rip-app, .rip-app, #rec6450855901) .rip-app-next.is-attention:hover .tn-atom {
+  border-color: #c02f2f !important;
+  color: #a82828 !important;
+  background-color: #fbe7e7 !important;
+}
