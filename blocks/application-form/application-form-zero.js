@@ -1368,6 +1368,7 @@ window.RIP_APP_UPLOAD = {
 
   /* ------------------------------------------------------------ запуск --- */
   function init() {
+    if (document.querySelector('.t-rec[data-rip-inited="1"]')) return;
     /* Блок ищем не по id записи, а по классу группы окна: если форму
        скопировали в попап или на другую страницу, id уже другой, а классы
        групп остаются. Это и чинит «панели друг под другом» в попапе:
@@ -1474,6 +1475,8 @@ window.RIP_APP_UPLOAD = {
     buildCombo();
     buildHoursCombo();
     initUpload();
+    block.setAttribute('data-rip-inited', '1');
+
     /* сразу приводим часы в исходное состояние: без этого в списке остаются
        родные варианты Тильды («Выберите часы», заглушка из редактора) */
     resetHours();
@@ -1525,9 +1528,23 @@ window.RIP_APP_UPLOAD = {
     measure: measure
   };
 
+  /* Попап Тильда собирает при первом открытии: блок появляется в DOM уже
+     после загрузки страницы, и одной попытки инициализации мало. Следим за
+     появлением формы и запускаем инициализацию, когда она возникает. */
+  function watchFormAppear() {
+    setInterval(function () {
+      var vp = document.querySelector('.rip-app__viewport');
+      if (!vp) return;
+      var blk = vp.closest('.t-rec') || vp.parentElement;
+      if (blk && blk.getAttribute('data-rip-inited') === '1') return;
+      init.tries = 0;
+      init();
+    }, 600);
+  }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init, { once: true });
+    document.addEventListener('DOMContentLoaded', function () { init(); watchFormAppear(); }, { once: true });
   } else {
-    setTimeout(init, 0);
+    setTimeout(function () { init(); watchFormAppear(); }, 0);
   }
 })();
