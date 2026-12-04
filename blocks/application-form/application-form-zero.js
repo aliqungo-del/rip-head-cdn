@@ -836,25 +836,9 @@ window.RIP_APP_UPLOAD = {
   }
   function saveConsent() {
     fixDateNames();
-    /* Сначала основная заявка: иначе согласие уйдёт без ФИО */
-    var miss = baseMissing();
-    if (miss.length) {
-      miss.forEach(function (m) { markGroup(m.el, true); });
-      /* показываем, что именно мешает: фокус в первое пустое поле и
-         короткая встряска формы, иначе «Сохранить» выглядит как нерабочая */
-      if (formA) {
-        formA.classList.remove('rip-app-shake');
-        formA.getBoundingClientRect();
-        formA.classList.add('rip-app-shake');
-        setTimeout(function () { formA.classList.remove('rip-app-shake'); }, 600);
-      }
-      if (miss[0].el && miss[0].el.focus) {
-        try { miss[0].el.focus({ preventScroll: true }); } catch (e) { }
-      }
-      show(0);
-      setTimeout(scrollFormIntoView, 260);
-      return false;
-    }
+    /* Проверяем ТОЛЬКО поля согласия. Человек стоит на этой панели, и
+       перебрасывать его на заявку из-за пустого ФИО нельзя: пусть видит
+       ошибки здесь. Основную заявку проверит кнопка «Отправить». */
     var bad = [];
     CONSENT_MAP.forEach(function (pair) { if (!val(formB, pair[0])) bad.push(pair[0]); });
     var chk = formB && formB.querySelector('[name="c_confirm"]');
@@ -877,6 +861,7 @@ window.RIP_APP_UPLOAD = {
     });
     var consentField = formA.querySelector('[name="consent"]');
     if (consentField) consentField.value = '1';
+    markConsentAttention(false);
     return true;
   }
 
@@ -1261,6 +1246,21 @@ window.RIP_APP_UPLOAD = {
     });
   }
 
+  /* Красная подсветка кнопки согласия: заявку нельзя отправить, пока
+     согласие не заполнено, но и уводить человека на другую панель нельзя. */
+  function markConsentAttention(on) {
+    var btn = block && block.querySelector('.rip-app-next');
+    if (!btn) return;
+    btn.classList.toggle('is-attention', !!on);
+    btn.setAttribute('data-consent-attention', on ? '1' : '0');
+    if (on) {
+      btn.classList.remove('rip-app-shake');
+      btn.getBoundingClientRect();
+      btn.classList.add('rip-app-shake');
+      setTimeout(function () { btn.classList.remove('rip-app-shake'); }, 600);
+    }
+    measure();
+  }
   /* ------------------------------------------------- кнопка «согласие» ---
      Пока согласие не заполнено — «Заполнить согласие (обязательно)».
      После сохранения это уже не обязательный шаг, а правка: подпись
@@ -1324,9 +1324,13 @@ window.RIP_APP_UPLOAD = {
 
     var consentField = formA.querySelector('[name="consent"]');
     if (!consentField || consentField.value !== '1') {
-      show(1);
+      /* Не тащим человека на панель согласия: подсвечиваем кнопку, которая
+         туда ведёт. Он сам решит, когда её заполнить. */
+      markConsentAttention(true);
+      scrollFormIntoView();
       return;
     }
+    markConsentAttention(false);
 
     /* Документ собираем ЗДЕСЬ: к этому моменту все данные окончательные.
        Иначе, если человек сохранил согласие раньше и потом поправил ФИО,
