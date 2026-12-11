@@ -257,6 +257,14 @@ window.RIP_APP_UPLOAD = {
     log: false
   };
 
+  /* Сколько ждём облачную функцию, собирающую согласие. Если не ответила —
+     документ собирается в браузере. */
+  var CONSENT_API_TIMEOUT = 10000;
+
+  /* Сколько ждём хранилище при загрузке файла. Скан может быть крупным,
+     поэтому запас большой — полторы минуты. */
+  var UPLOAD_TIMEOUT = 90000;
+
   function log() {
     if (CFG.log && window.console) console.log.apply(console, ['[rip-app-zero]'].concat([].slice.call(arguments)));
   }
@@ -1003,6 +1011,9 @@ window.RIP_APP_UPLOAD = {
 
     var xhr = new XMLHttpRequest();
     xhr.open('POST', cfgU.endpoint + '/' + cfgU.bucket, true);
+    /* Без таймаута зависшее соединение оставляет промис неразрешённым:
+       кнопка замирает в «Готовим документ…» навсегда. */
+    xhr.timeout = UPLOAD_TIMEOUT;
     xhr.onload = function () {
       if (xhr.status >= 200 && xhr.status < 300) {
         cb(cfgU.endpoint + '/' + cfgU.bucket + '/' + key.split('/').map(encodeURIComponent).join('/'), xhr.status);
@@ -1011,6 +1022,7 @@ window.RIP_APP_UPLOAD = {
       }
     };
     xhr.onerror = function () { cb(null, 0); };
+    xhr.ontimeout = function () { cb(null, 'timeout'); };
     try { xhr.send(fd); } catch (e) { cb(null, 0); }
   }
 
@@ -1035,13 +1047,23 @@ window.RIP_APP_UPLOAD = {
          Если адреса нет или функция не ответила — собираем в браузере. */
       var api = window.RIP_APP_CONSENT_API || '';
       if (api) {
+        /* Таймаут обязателен: если соединение «зависло» (мобильная сеть,
+           прокси, блокировщик), fetch без signal не завершится никогда, и
+           кнопка навсегда останется в «Готовим документ…». Через 10 секунд
+           прекращаем ждать и собираем документ в браузере. */
+        var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, CONSENT_API_TIMEOUT);
+        var stopTimer = function () { clearTimeout(timer); };
+
         fetch(api, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ values: v, format: 'docx' })
+          body: JSON.stringify({ values: v, format: 'docx' }),
+          signal: ctrl ? ctrl.signal : undefined
         })
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (data) {
+            stopTimer();
             if (!data || !data.pdf) throw new Error('пустой ответ');
             var fmt = 'docx';
             var bin = atob(data.pdf);
@@ -1052,7 +1074,8 @@ window.RIP_APP_UPLOAD = {
               : 'application/pdf' }), resolve, fmt);
           })
           .catch(function (e) {
-            if (window.console) console.warn('[rip-app] функция PDF недоступна, собираю в браузере: ' + e.message);
+            stopTimer();
+            if (window.console) console.warn('[rip-app] функция недоступна, собираю документ в браузере: ' + e.message);
             localDocx(v, resolve);
           });
         return;
@@ -1182,6 +1205,13 @@ window.RIP_APP_UPLOAD = {
 
     var xhr = new XMLHttpRequest();
     xhr.open('POST', cfgU.endpoint + '/' + cfgU.bucket, true);
+    /* Таймаут и здесь: иначе «Загружаем…» висит бесконечно. */
+    xhr.timeout = UPLOAD_TIMEOUT;
+    xhr.ontimeout = function () {
+      uploading = false;
+      drop.classList.remove('is-busy');
+      dropFail('Хранилище не ответило. Попробуйте ещё раз');
+    };
     xhr.onload = function () {
       uploading = false;
       drop.classList.remove('is-busy');
@@ -1244,6 +1274,28 @@ window.RIP_APP_UPLOAD = {
       var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
       if (f) uploadFile(f);
     });
+  }
+
+/* ------------------------------------------------ сообщение о сбое ---
+     Показываем, если документ не собрался или хранилище не ответило.
+     Живёт поверх страницы, поэтому от вёрстки блока не зависит. */
+  function showNotice(text) {
+    var el = document.querySelector('.rip-app-notice');
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'rip-app-notice';
+      el.setAttribute('role', 'alert');
+      document.body.appendChild(el);
+    }
+    el.textContent = text;
+    el.classList.add('is-visible');
+    clearTimeout(showNotice.timer);
+    showNotice.timer = setTimeout(hideNotice, 12000);
+  }
+
+  function hideNotice() {
+    var el = document.querySelector('.rip-app-notice');
+    if (el) el.classList.remove('is-visible');
   }
 
   /* Красная подсветка кнопки согласия: заявку нельзя отправить, пока
@@ -1338,11 +1390,31 @@ window.RIP_APP_UPLOAD = {
     if (submitting) return;
     submitting = true;
     setSubmitBusy(true);
+    hideNotice();
 
-    buildConsentPdf().then(function (url) {
+    /* Страховка: что бы ни стряслось с сетью, через 110 секунд кнопка снова
+       рабочая — иначе человек остаётся с заблокированной формой. */
+    var guard = setTimeout(function () {
+      if (!submitting) return;
       submitting = false;
       setSubmitBusy(false);
-      if (!url && window.console) console.warn('[rip-app] согласие без файла: документ не собрался');
+      showNotice('Подготовка документа заняла слишком долго. Нажмите «Отправить заявку» ещё раз.');
+    }, 110000);
+
+    buildConsentPdf().then(function (url) {
+      clearTimeout(guard);
+      submitting = false;
+      setSubmitBusy(false);
+
+      /* Без документа не отправляем: согласие — обязательная часть заявки.
+         Но и молчать нельзя — говорим, что случилось, и оставляем кнопку живой. */
+      if (!url) {
+        if (window.console) console.warn('[rip-app] документ согласия не собрался, отправка отменена');
+        showNotice('Не удалось подготовить документ согласия. Проверьте соединение и попробуйте ещё раз.');
+        return;
+      }
+
+      hideNotice();
       var native = formA.querySelector('.t-submit') || formA.querySelector('button[type=submit]');
       if (native) native.click();
       else if (formA.requestSubmit) formA.requestSubmit();
