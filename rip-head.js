@@ -1,6 +1,6 @@
 /* =====================================================================
    rip-head.js — скрипты поля «HTML-код для <head>» одним файлом.
-   Версия: 1.0.09abf294
+   Версия: 1.0.44b5b26e
    Источник: head/modules/*.js (порядок — head/modules.json).
    Подключать БЕЗ defer/async: первому скрипту (антимерцание) нужно
    выполниться до первой отрисовки страницы.
@@ -9,6 +9,7 @@
    11-scroll-restore          60 симв.  Сброс прокрутки при перезагрузке
    16-zero-block-fit        4560 симв.  Высота артборда Zero Block с потоком (наезд нижних блоков)
    19-breadcrumbs           9146 симв.  Хлебные крошки: цепочка по адресу, вставка над H1
+   20-jsonld                4504 симв.  Микроразметка JSON-LD: организация, программа, FAQ, новость
    ===================================================================== */
 
 /* ===== 07-fly-up-blocks · Взлёт блоков: антимерцание ===== */
@@ -433,4 +434,186 @@ window.scrollTo(0, 0);
   } else {
     start();
   }
+})();
+
+/* ===== 20-jsonld · Микроразметка JSON-LD: организация, программа, FAQ, новость ===== */
+/* =====================================================================
+   МИКРОРАЗМЕТКА JSON-LD · организация, программа, FAQ, новость (v1.0.0)
+
+   Что делает. Кладёт в head один тег разметки application/ld+json
+   с графом @graph:
+     • EducationalOrganization — на каждой странице (название, адрес,
+       телефон, почта, логотип);
+     • Course — на странице программы (адрес вида /uslugi/c/номер/категория/слаг):
+       название, описание, часы из карточки, провайдер;
+     • FAQPage — если на странице есть блок аккордеона (rip-faq-item);
+     • Article — на странице новости (адрес вида /poslednie-novosti/слаг).
+
+   BreadcrumbList НЕ дублируем: его уже отдаёт модуль крошек
+   (19-breadcrumbs.js, script#rip-crumbs-schema).
+
+   Почему скриптом, а не разметкой в блоках: страниц больше сотни, а данные
+   для разметки уже есть на странице — H1, meta description, часы в карточке.
+   Скрипт собирает граф из того, что реально отрисовано, и не требует
+   синхронизировать сотню копий вручную.
+
+   Запуск после загрузки DOM: к этому моменту крошки и карточки потока уже
+   на месте. Ошибка внутри не ломает страницу — всё в try/catch.
+
+   Никаких зависимостей: ни jQuery, ни Tilda API.
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  var VERSION = '1.0.0';
+  var ORG_ID = location.origin + '/#organization';
+
+  /* Данные организации. Адрес и контакты — из подвала сайта; при смене
+     реквизитов правится здесь одно место. */
+  var ORG = {
+    '@type': ['EducationalOrganization', 'Organization'],
+    '@id': ORG_ID,
+    name: 'АНО ДПО «Региональный институт профессиональной переподготовки»',
+    alternateName: 'АНО ДПО «РИПП»',
+    url: location.origin + '/',
+    logo: 'https://static.tildacdn.com/tild3166-3861-4936-a666-313263303333/logo_no_text.svg',
+    email: 'info@slav-institut.ru',
+    telephone: '+7-989-279-33-94',
+    address: {
+      '@type': 'PostalAddress',
+      postalCode: '353561',
+      addressCountry: 'RU',
+      addressRegion: 'Краснодарский край',
+      addressLocality: 'Славянск-на-Кубани',
+      streetAddress: 'ул. Щорса, д. 287'
+    }
+  };
+
+  function text(el) {
+    return el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : '';
+  }
+
+  function path() {
+    var p = location.pathname.replace(/\/+$/, '');
+    return p === '' ? '/' : p;
+  }
+
+  function metaDescription() {
+    var el = document.querySelector('meta[name="description"]');
+    return el ? String(el.getAttribute('content') || '').trim() : '';
+  }
+
+  function heading() {
+    return text(document.querySelector('h1'));
+  }
+
+  /* Часы программы: значение поля потока в карточке. */
+  function hours() {
+    var el = document.querySelector('[data-fe-post-field="rip-programm-hours"]');
+    var value = text(el).match(/\d{2,4}/);
+    return value ? value[0] : '';
+  }
+
+  function isProgram(p) {
+    return /^\/uslugi\/c\/\d+\/[^/]+\/[^/]+$/.test(p);
+  }
+
+  function isNewsPost(p) {
+    return /^\/poslednie-novosti\/[^/]+$/.test(p);
+  }
+
+  function faqItems() {
+    var items = document.querySelectorAll('.rip-faq-item');
+    var out = [];
+    for (var i = 0; i < items.length; i++) {
+      var question = text(items[i].querySelector('.rip-faq-q'));
+      var answer = text(items[i].querySelector('.rip-faq-a__inner'));
+      if (question && answer) out.push({ question: question, answer: answer });
+    }
+    return out;
+  }
+
+  function build() {
+    var p = path();
+    var title = heading();
+    var description = metaDescription();
+    var graph = [ORG];
+
+    if (isProgram(p) && title) {
+      var course = {
+        '@type': 'Course',
+        name: title,
+        url: location.href,
+        inLanguage: 'ru-RU',
+        provider: { '@id': ORG_ID }
+      };
+      if (description) course.description = description;
+      var h = hours();
+      if (h) {
+        course.hasCourseInstance = {
+          '@type': 'CourseInstance',
+          courseMode: 'blended',
+          courseWorkload: 'PT' + h + 'H'
+        };
+      }
+      graph.push(course);
+    }
+
+    if (isNewsPost(p) && title) {
+      var article = {
+        '@type': 'Article',
+        headline: title,
+        url: location.href,
+        inLanguage: 'ru-RU',
+        mainEntityOfPage: location.href,
+        publisher: { '@id': ORG_ID }
+      };
+      if (description) article.description = description;
+      graph.push(article);
+    }
+
+    var faq = faqItems();
+    if (faq.length) {
+      graph.push({
+        '@type': 'FAQPage',
+        mainEntity: faq.map(function (item) {
+          return {
+            '@type': 'Question',
+            name: item.question,
+            acceptedAnswer: { '@type': 'Answer', text: item.answer }
+          };
+        })
+      });
+    }
+
+    return { '@context': 'https://schema.org', '@graph': graph };
+  }
+
+  function inject() {
+    if (document.getElementById('rip-jsonld')) return;
+    try {
+      var data = build();
+      /* Одна организация без сущностей страницы — разметки нет смысла не бывает:
+         Organization полезен и на главной, и на служебных. */
+      var script = document.createElement('script');
+      script.type = 'application/ld+json';
+      script.id = 'rip-jsonld';
+      script.textContent = JSON.stringify(data);
+      document.head.appendChild(script);
+    } catch (error) {
+      /* Молча: разметка не должна ломать страницу. */
+      if (window.console && console.warn) console.warn('rip-jsonld:', VERSION, error);
+    }
+  }
+
+  function ready(fn) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
+    else fn();
+  }
+
+  ready(function () {
+    /* Небольшая задержка: к этому моменту поток дорисовывает карточки и
+       крошки вставляют свой список. Повторный вызов безвреден — есть guard. */
+    setTimeout(inject, 400);
+  });
 })();
