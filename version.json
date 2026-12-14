@@ -1,15 +1,15 @@
 {
-  "version": "1.0.09abf294",
+  "version": "1.0.44b5b26e",
   "files": [
     {
       "name": "rip-head.css",
       "bytes": 38256,
-      "sha256": "fbfbfa15f100168ffe3f77c296ff3b6943aa33b2f4dbc1689a87a8e6a5f0012b"
+      "sha256": "9a1299dd99ffc0662e3d0846216f77e59a68184519f2bfd04afc1b740d75b056"
     },
     {
       "name": "rip-head.js",
-      "bytes": 19111,
-      "sha256": "1a44efda603d2cf8b60af528ed34d86fa19f79d16046b0f1d02daca4b869846e"
+      "bytes": 26283,
+      "sha256": "b1a4b1063a6aa9224eef06bec536d614ab2349e8eaa80ffaa88821c3ec9bdf66"
     }
   ]
 }
